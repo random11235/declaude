@@ -1,0 +1,56 @@
+# declaude
+
+A [Claude Code](https://claude.com/claude-code) skill that strips the stock "Claude look" out of a UI file and restyles it to a deliberate direction.
+
+AI-generated UI drifts toward one house style: warm cream backgrounds with terracotta accents, a soft serif over a rounded sans, every region a rounded card, pill badges, stock line icons, gradient glows, upbeat copy. `/declaude` audits a file for those tells, rewrites it to a chosen direction, and verifies the result, keeping content, behaviour and WCAG 2.2 AA intact.
+
+## Install
+
+Clone the repo and link it into your personal skills folder:
+
+```bash
+git clone https://github.com/random11235/declaude.git
+```
+
+```bash
+ln -s "$PWD/declaude" ~/.claude/skills/declaude
+```
+
+Or copy the folder into `~/.claude/skills/` (or a project's `.claude/skills/`) instead of linking it. The skill loads in new sessions.
+
+## Use
+
+```
+/declaude <file> [theme]
+```
+
+- `/declaude src/dashboard.html swiss` restyles to a named theme.
+- `/declaude src/dashboard.html` uses the project's brand doc if it has one (`DESIGN_PRINCIPLES.md`, a design-system or tokens file); otherwise it suggests three themes that suit the content and asks you to pick.
+
+Tracked files are edited in place; untracked files are written beside the original as `<name>.declauded.<ext>`.
+
+## What it does
+
+1. **Fix the direction**: settle tokens, type, how areas are bounded, status marking, icons, motion and voice.
+2. **Audit every tell**: check the file against ten tells (T1–T10) and record each hit by line.
+3. **Rewrite**: from the token layer outward, keeping any ID, class or attribute that scripts or tests read.
+4. **Verify**: a fresh subagent re-audits the result, then the page is rendered and screenshotted for a whole-impression check, and new colour pairs are contrast-checked.
+5. **Report**: the direction used, a before/after count per tell, screenshots, and any tell kept with its reason.
+
+## Themes
+
+Defined in [THEMES.md](THEMES.md), each with concrete tokens and Google Fonts:
+
+| Theme | Character | Suits |
+|---|---|---|
+| `swiss` | Grid, flush-left, one signal colour | Dashboards, tools, data |
+| `editorial` | Broadsheet columns, rules, strong headline face | Reading-heavy pages, reports |
+| `blueprint` | Technical drawing, line on a field, annotations | Planning, process, engineering tools |
+| `risograph` | Two-ink print, flat spot colour, grain | Events, creative tools, young audiences |
+| `instrument` | Dark control panel, dense readouts | Monitoring, power-user tools |
+| `sketchbook` | Pen and pencil, hand-drawn lines | Learning, brainstorming, personal tools |
+| `botanical-engraving` | 19th-century plate, fine hatched line | Reference, collections, heritage |
+
+## License
+
+[MIT](LICENSE)
