@@ -1,13 +1,13 @@
 ---
 name: declaude
 description: Strip the stock "Claude look" out of a UI file and restyle it to a chosen direction.
-argument-hint: <file> [theme]
+argument-hint: <file> [theme | dtk]
 disable-model-invocation: true
 ---
 
 # /declaude
 
-Target: `$ARGUMENTS` (a file path, optionally followed by a theme name from [THEMES.md](THEMES.md)).
+Target: `$ARGUMENTS` (a file path, optionally followed by a theme name from [THEMES.md](THEMES.md) or `dtk`).
 
 The **Claude look** is the house style AI-generated UI falls into. Each element of it is a **tell**: a signal that gives away where the design came from. The job is to leave the target with **zero tells**, restyled to one deliberate **direction**, with its content and behaviour unchanged.
 
@@ -15,9 +15,10 @@ The **Claude look** is the house style AI-generated UI falls into. Each element 
 
 Settle the direction before touching the file. First match wins:
 
-1. **A theme was passed** in the arguments → use it from [THEMES.md](THEMES.md).
-2. **The project has its own brand doc** (`DESIGN_PRINCIPLES.md`, a design-system or brand file, a `tokens` file named in `CLAUDE.md`) → that doc is the direction. Add any default-look list it keeps to the tells below; anything the doc itself specifies (a brand typeface, a brand colour) is never a tell. If it leaves the concrete specifics open (typefaces, palette values, radius, line), propose two or three concrete realisations *inside* that direction and ask the user to pick.
-3. **Neither** → read [THEMES.md](THEMES.md), pick the three themes that best suit the target's content and audience, and ask the user to choose with `AskUserQuestion`: one line on each theme's character and a short token preview.
+1. **`dtk` was passed** → build the direction from [DTK.md](DTK.md): the far pole of every tell.
+2. **A theme was passed** in the arguments → use it from [THEMES.md](THEMES.md).
+3. **The project has its own brand doc** (`DESIGN_PRINCIPLES.md`, a design-system or brand file, a `tokens` file named in `CLAUDE.md`) → that doc is the direction. Add any default-look list it keeps to the tells below; anything the doc itself specifies (a brand typeface, a brand colour) is never a tell. If it leaves the concrete specifics open (typefaces, palette values, radius, line), propose two or three concrete realisations *inside* that direction and ask the user to pick.
+4. **None of these** → read [THEMES.md](THEMES.md), pick the three themes that best suit the target's content and audience, and ask the user to choose with `AskUserQuestion`: one line on each theme's character and a short token preview.
 
 Done when one direction is chosen and you can write down every field of it:
 
@@ -77,4 +78,4 @@ Done when every audit hit from step 2 is resolved and each change traces to a di
 
 ## 5. Report
 
-Give the user: the direction used, a before/after table of tells (count per tell), the screenshots, and any hit you kept with its reason.
+Give the user: the direction used, a before/after table of tells (count per tell), the screenshots, and any hit you kept with its reason. For `dtk`, add each tell's pole as applied and every stop from [DTK.md](DTK.md) with its reason.
