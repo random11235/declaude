@@ -6,13 +6,7 @@ AI-generated UI drifts toward one house style: warm cream backgrounds with terra
 
 ## Install
 
-declaude is a Claude Code plugin. In a Claude Code session, run:
-
-```
-/plugin install declaude --marketplace random11235/declaude
-```
-
-On a Claude Code version older than 2.1.275, add the marketplace first, then install from it:
+declaude is a Claude Code plugin. In a Claude Code session, add its marketplace, then install it:
 
 ```
 /plugin marketplace add random11235/declaude
