@@ -25,7 +25,7 @@ Or copy the folder into `~/.claude/skills/` (or a project's `.claude/skills/`) i
 ```
 
 - `/declaude src/dashboard.html swiss` restyles to a named theme.
-- `/declaude src/dashboard.html dtk` is the satirical option: every tell is driven off its far end. Pure RGB, shouting condensed caps, slabs of black ink, icons replaced by `[ROCKET]`, 21:1 contrast, no motion, and copy that is dry and mildly rude ("Saved. You're welcome."). Content, behaviour and accessibility survive; taste does not. See [DTK.md](DTK.md).
+- `/declaude src/dashboard.html dtk` is the satirical option: every tell is moved to its opposite. A pure blue accent on white, condensed caps, heavy rules instead of cards, inverted status blocks, `[sparkles]` where the emoji was, no motion, and deadpan copy with the odd wry aside. Content, behaviour and accessibility stay intact. See [DTK.md](DTK.md).
 - `/declaude src/dashboard.html` uses the project's brand doc if it has one (`DESIGN_PRINCIPLES.md`, a design-system or tokens file); otherwise it suggests three themes that suit the content and asks you to pick.
 
 Tracked files are edited in place; untracked files are written beside the original as `<name>.declauded.<ext>`.
