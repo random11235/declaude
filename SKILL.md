@@ -13,13 +13,22 @@ The **Claude look** is the house style AI-generated UI falls into. Each element 
 
 ## 1. Fix the direction
 
-Settle the direction before touching the file. In order:
+Settle the direction before touching the file. First match wins:
 
 1. **A theme was passed** in the arguments → use it from [THEMES.md](THEMES.md).
-2. **The project has its own brand doc** (`DESIGN_PRINCIPLES.md`, a design-system or brand file, a `tokens` file named in `CLAUDE.md`) → that doc is the direction. Add any default-look list it keeps to the tells below. If it leaves the concrete specifics open (typefaces, palette values, radius, line), propose two or three concrete realisations *inside* that direction and ask the user to pick.
+2. **The project has its own brand doc** (`DESIGN_PRINCIPLES.md`, a design-system or brand file, a `tokens` file named in `CLAUDE.md`) → that doc is the direction. Add any default-look list it keeps to the tells below; anything the doc itself specifies (a brand typeface, a brand colour) is never a tell. If it leaves the concrete specifics open (typefaces, palette values, radius, line), propose two or three concrete realisations *inside* that direction and ask the user to pick.
 3. **Neither** → read [THEMES.md](THEMES.md), pick the three themes that best suit the target's content and audience, and ask the user to choose with `AskUserQuestion`: one line on each theme's character and a short token preview.
 
-Done when one direction is chosen and you can write its tokens down: background, ink, one or two accents with what each means, display and body typefaces, radius, line weight, how areas are bounded, icon source.
+Done when one direction is chosen and you can write down every field of it:
+
+- **Character**: one line on what it should feel like.
+- **Tokens**: background, ink, quiet text, line, one or two accents with what each means, radius, line weight.
+- **Type**: display and body typefaces, weights, scale.
+- **Areas**: how regions are bounded.
+- **Status**: how meaning and state are marked.
+- **Icons**: source and style.
+- **Motion**: timing and character.
+- **Voice**: how UI copy reads.
 
 ## 2. Audit every tell
 
@@ -30,7 +39,7 @@ Check every tell in the list below. Done when each one has either hits listed or
 | Tell | What to look for |
 |---|---|
 | T1 Warm paper + terracotta | cream/off-white/beige grounds (`#f6f5f1`, `#faf9f5`, `#f5f0e8`, `stone-50`, `amber-50`); muted orange, terracotta, clay or rust accents (`#c96442`, `#d97757`, `#c77700`, `orange-600`) |
-| T2 Soft serif over rounded sans | Fraunces, Newsreader, Lora, Source Serif, Instrument Serif or `SOFT`/`opsz` axes for display; Nunito, Inter, DM Sans, Manrope, Plus Jakarta, system-ui for body |
+| T2 Soft serif over rounded sans | Fraunces, Newsreader, Lora, Source Serif, Instrument Serif or `SOFT`/`opsz` axes for display; Nunito, Inter, DM Sans, Manrope, Plus Jakarta, system-ui for body. A crisp high-contrast display serif (Bodoni, Cormorant small caps) is not T2 |
 | T3 Card soup | every region a rounded box: `border-radius` 8–24px or `rounded-lg…3xl` everywhere, 1px hairline borders in pale grey, `box-shadow` softer than 0.15 alpha, `shadow-sm/md` |
 | T4 Calm SaaS rhythm | uniform padding and gaps repeated across unrelated elements; centred hero with headline + sub + two buttons; equal-weight grids of 2–4 tiles; a small uppercase letter-spaced eyebrow over each section |
 | T5 Pill chips and tinted badges | `border-radius: 99px` pills; status shown as pale tint + same-hue text (`--good-soft` / `--good`); a rainbow categorical palette of stock hues (open-color, Tailwind 500s) |
@@ -54,7 +63,7 @@ Work from the tokens outward:
 6. Rewrite UI copy plain and short, in the direction's voice.
 7. Restyle motion to the direction's character, keeping `prefers-reduced-motion` handling.
 
-Throughout, preserve content, structure, IDs, classes and attributes that scripts or tests read, and all behaviour. Keep everything at WCAG 2.2 AA: text contrast, visible focus, no meaning by colour alone.
+Throughout, keep any ID, class or attribute that a script or test reads; every other class is open to rewrite. Keep everything at WCAG 2.2 AA: text contrast, visible focus, no meaning by colour alone.
 
 Edit in place when the file is tracked by git; otherwise write `<name>.declauded.<ext>` beside it.
 
@@ -62,8 +71,8 @@ Done when every audit hit from step 2 is resolved and each change traces to a di
 
 ## 4. Verify
 
-1. Re-run the full audit on the rewritten file. Done when every tell reads "none", or a remaining hit carries a one-line reason the direction wants it.
-2. Render it (built-in browser for HTML, the project's run skill for an app) and screenshot each view or state the file has. Look for anything that still reads as the Claude look as a whole, even when no single tell fires: the overall impression is the final check.
+1. Dispatch a subagent to re-run the full audit on the rewritten file. Give it only the file path and the tell table from step 2, not the direction or your change list, and have it return hits as `line · tell · evidence`. Fix each hit in step 3's way. Done when every tell reads "none", or a remaining hit carries a one-line reason the direction wants it.
+2. Render it (built-in browser for HTML, the project's run skill for an app) and screenshot each view or state the file has. Name each thing that still reads as the Claude look as a whole, even when no single tell fires, and return to step 3 for it. Done when you can name none.
 3. Check contrast of every text/background pair you introduced.
 
 ## 5. Report

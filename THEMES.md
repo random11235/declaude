@@ -2,7 +2,7 @@
 
 Directions far from the Claude look, each concrete enough to rewrite against. Every one keeps body text plain and legible and clears WCAG 2.2 AA with the values given. Fonts are on Google Fonts. Pick by fit to the content and audience; when offering three, make them contrast with each other.
 
-Each theme lists: **Character**, **Tokens**, **Type**, **Areas** (how regions are bounded), **Status** (how meaning is marked), **Icons**, **Motion**, **Voice**, **Suits**.
+Each theme fills the direction fields defined in step 1 of [SKILL.md](SKILL.md), plus **Suits** (what it fits).
 
 ---
 
@@ -57,7 +57,7 @@ Each theme lists: **Character**, **Tokens**, **Type**, **Areas** (how regions ar
 ## instrument
 
 **Character:** a dark control panel. Dense, precise, everything aligned to readouts.
-**Tokens:** `--bg #0d0f0e` · `--panel #161a18` · `--ink #e6ede9` · `--quiet #8fa39a` · `--line #2b332f` · `--amber #ffb000` (attention) · `--live #39ff88` (current / ok) · radius `2px`.
+**Tokens:** `--bg #0d0f0e` · `--panel #161a18` · `--ink #e6ede9` · `--quiet #8fa39a` · `--line #2b332f` (panel dividers only) · `--control #5f6f67` (input and button borders) · `--amber #ffb000` (attention) · `--live #39ff88` (current / ok) · radius `2px`.
 **Type:** display and labels *JetBrains Mono* 600 uppercase; body *IBM Plex Sans* 400; tabular figures everywhere.
 **Areas:** tight panels on a 4px grid with 1px lines, label strips across the top of each; no shadows, no gaps wider than 16px.
 **Status:** indicator lamps (filled dot + text), segmented bars, amber for attention.
