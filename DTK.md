@@ -1,6 +1,6 @@
 # dtk: the anti-tell direction
 
-`dtk` is satire. It builds the direction by inverting the tells: each tell sits at one end of an axis, and `dtk` moves the design to the opposite end of every one. **Deadpan**: the page should read as a dry joke at the Claude look's expense, still a page someone could use.
+`dtk` is the fun option: it twists every tell. Each tell sits at one end of an axis, and `dtk` moves the design to the opposite end of every one. **Deadpan**: the page should read as a dry joke at the Claude look's expense, still a page someone could use.
 
 ## Poles
 
