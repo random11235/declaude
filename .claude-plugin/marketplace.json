@@ -1,0 +1,12 @@
+{
+  "name": "declaude",
+  "description": "The declaude plugin: restyle AI-generated UI away from the stock Claude look.",
+  "owner": { "name": "random11235", "url": "https://github.com/random11235" },
+  "plugins": [
+    {
+      "name": "declaude",
+      "source": "./",
+      "description": "Strip the stock Claude look out of a UI file and restyle it to a chosen theme or dtk."
+    }
+  ]
+}

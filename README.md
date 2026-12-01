@@ -6,17 +6,35 @@ AI-generated UI drifts toward one house style: warm cream backgrounds with terra
 
 ## Install
 
-Clone the repo and link it into your personal skills folder:
+declaude is a Claude Code plugin. In a Claude Code session, run:
+
+```
+/plugin install declaude --marketplace random11235/declaude
+```
+
+On a Claude Code version older than 2.1.275, add the marketplace first, then install from it:
+
+```
+/plugin marketplace add random11235/declaude
+```
+
+```
+/plugin install declaude@declaude
+```
+
+The skill then runs as `/declaude` (or `/declaude:declaude` if another command already uses that name).
+
+To use it as a plain skill instead, clone the repo and link the skill folder into your personal skills:
 
 ```bash
 git clone https://github.com/random11235/declaude.git
 ```
 
 ```bash
-ln -s "$PWD/declaude" ~/.claude/skills/declaude
+ln -s "$PWD/declaude/skills/declaude" ~/.claude/skills/declaude
 ```
 
-Or copy the folder into `~/.claude/skills/` (or a project's `.claude/skills/`) instead of linking it. The skill loads in new sessions.
+Use one route or the other. With both, the skill loads twice.
 
 ## Use
 
@@ -25,7 +43,7 @@ Or copy the folder into `~/.claude/skills/` (or a project's `.claude/skills/`) i
 ```
 
 - `/declaude src/dashboard.html swiss` restyles to a named theme.
-- `/declaude src/dashboard.html dtk` is the fun option: every tell is twisted. A pure blue accent on white, condensed caps, heavy rules instead of cards, inverted status blocks, `[sparkles]` where the emoji was, no motion, and deadpan copy. Content, behaviour and accessibility stay intact. See [DTK.md](DTK.md).
+- `/declaude src/dashboard.html dtk` is the fun option: every tell is twisted. A pure blue accent on white, condensed caps, heavy rules instead of cards, inverted status blocks, `[sparkles]` where the emoji was, no motion, and deadpan copy. Content, behaviour and accessibility stay intact. See [DTK.md](skills/declaude/DTK.md).
 - `/declaude src/dashboard.html` uses the project's brand doc if it has one (`DESIGN_PRINCIPLES.md`, a design-system or tokens file); otherwise it suggests three themes that suit the content and asks you to pick.
 
 Tracked files are edited in place; untracked files are written beside the original as `<name>.declauded.<ext>`.
@@ -42,7 +60,7 @@ Tracked files are edited in place; untracked files are written beside the origin
 
 Source: [taskflow.html](examples/taskflow.html) → [taskflow.declauded.html](examples/taskflow.declauded.html).
 
-The same file in each theme from [THEMES.md](THEMES.md), cropped to the top of the page.
+The same file in each theme from [THEMES.md](skills/declaude/THEMES.md), cropped to the top of the page.
 
 ![Taskflow in seven themes, left to right: swiss, editorial, blueprint, risograph, instrument, sketchbook, botanical-engraving](examples/taskflow.themes.png)
 
@@ -74,7 +92,7 @@ Open a page: [swiss](examples/pricing.swiss.html) · [editorial](examples/pricin
 
 ## Themes
 
-Defined in [THEMES.md](THEMES.md), each with concrete tokens and Google Fonts:
+Defined in [THEMES.md](skills/declaude/THEMES.md), each with concrete tokens and Google Fonts:
 
 | Theme | Character | Suits |
 |---|---|---|
