@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskflow · today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat+Brush&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --ink:#1b1b1b; --pencil:#5c5c5c; --marker:#ffe14d; --red-pen:#c8102e;
+  --hand:'Patrick Hand',cursive; --brush:'Caveat Brush',cursive; --body:'Atkinson Hyperlegible',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:400 18px/1.5 var(--body)}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px dashed var(--ink);outline-offset:4px}
+
+.wrap{max-width:1060px;margin:0 auto;padding:64px 32px 56px}
+/* margin-note grid: left column is the margin, the page reads down the right */
+.row{display:grid;grid-template-columns:190px 1fr;column-gap:44px}
+.note{font-family:var(--hand);color:var(--pencil);font-size:23px;line-height:1.15;padding-top:14px;transform:rotate(-3deg);transform-origin:left top}
+.note.red{color:var(--red-pen)}
+.note svg{display:block;margin-top:6px}
+
+h1{font-family:var(--brush);font-weight:400;font-size:92px;line-height:.98}
+h2{font-family:var(--brush);font-weight:400;font-size:54px;line-height:1}
+.lede{font-size:21px;max-width:640px;margin-top:22px}
+
+/* drawn pieces */
+svg.draw{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pen,.pen path{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pencil,.pencil path{fill:none;stroke:var(--pencil);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.redpen,.redpen path{fill:none;stroke:var(--red-pen);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.uword{position:relative;display:inline-block}
+.uword svg{position:absolute;left:-6px;right:-10px;bottom:-4px;width:calc(100% + 16px);height:14px;overflow:visible}
+
+/* lines draw on with uneven timing; nothing bounces */
+.ink-on{stroke-dasharray:1;stroke-dashoffset:0;animation:draw .85s var(--d,.1s) cubic-bezier(.4,.15,.55,1) both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.ink-on{animation:none}}
+
+/* actions */
+.actions{display:flex;align-items:center;gap:40px;margin-top:34px}
+.btn{position:relative;display:inline-flex;align-items:center;gap:10px;font-family:var(--hand);font-size:26px;line-height:1}
+.btn-primary{padding:14px 26px 12px 20px}
+.btn-primary svg.draw{transform:rotate(-1.2deg)}
+.btn-primary svg.draw path{stroke-width:2.4}
+.btn-primary:hover svg.draw{transform:rotate(.4deg)}
+.btn-primary:active{transform:translate(1px,1px)}
+.btn-link{padding:6px 0}
+.btn-link .arrow{width:46px;height:20px}
+.btn-link:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.plus{width:22px;height:22px}
+
+/* tally: three counts on one line, split by pen strokes */
+.tally{display:flex;align-items:flex-end;margin-top:4px}
+.count{display:flex;align-items:flex-end;gap:12px;padding:0 34px}
+.count:first-child{padding-left:0}
+.count + .count{border-left:0;position:relative}
+.count + .count::before{content:"";position:absolute;left:0;top:6px;bottom:2px;width:6px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath d='M3 1 C 2 30, 4.5 60, 2.6 99' fill='none' stroke='%235c5c5c' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+.stat-num{font-family:var(--brush);font-size:68px;line-height:.9}
+.stat-label{font-family:var(--hand);font-size:22px;line-height:1.1;color:var(--pencil);padding-bottom:6px}
+.stat-icon{width:30px;height:30px;margin-bottom:10px}
+
+/* the list: ruled lines, not boxes */
+#task-list{list-style:none;margin:28px 0 0;padding:0;max-width:720px}
+.task{display:flex;align-items:center;gap:18px;padding:16px 4px 14px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 8' preserveAspectRatio='none'%3E%3Cpath d='M1 4 C 150 2.6, 330 5.4, 480 3.6 C 580 2.8, 650 4.6, 699 3.4' fill='none' stroke='%235c5c5c' stroke-width='1.3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat left bottom/100% 8px}
+.task-check{flex:0 0 30px;width:30px;height:30px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M4 5 C 11 3.6, 20 4.4, 26 3.8 C 26.6 11, 25.8 19, 26.4 26 C 19 26.8, 11 25.6, 4.4 26.2 C 3.6 19, 4.6 11, 3.4 4.2' fill='none' stroke='%231b1b1b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/30px 30px}
+.task.done .task-check{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30' overflow='visible'%3E%3Cpath d='M4 5 C 11 3.6, 20 4.4, 26 3.8 C 26.6 11, 25.8 19, 26.4 26 C 19 26.8, 11 25.6, 4.4 26.2 C 3.6 19, 4.6 11, 3.4 4.2' fill='none' stroke='%231b1b1b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M7 15 C 9.5 17, 12 21, 13.5 25 C 18 15, 25 6, 33 -1' fill='none' stroke='%23c8102e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size:34px 34px;background-position:2px -2px}
+.task-title{flex:1;font-size:20px}
+.task.done .task-title{color:var(--pencil);text-decoration:line-through;text-decoration-color:var(--red-pen);text-decoration-thickness:2px}
+
+/* status: always a word; the pen marks it differently */
+.pill{position:relative;z-index:0;font-family:var(--hand);font-size:22px;line-height:1;padding:4px 8px;white-space:nowrap}
+.pill-good{color:var(--red-pen)}
+.pill-good::before{content:"\2713\00a0"}
+.pill-warn::before{content:"";position:absolute;inset:1px -6px -1px -4px;background:var(--marker);z-index:-1;
+  clip-path:polygon(1% 20%,30% 8%,99% 2%,97% 45%,100% 90%,55% 96%,3% 100%,0 58%);transform:rotate(-1.5deg)}
+.pill-info{padding:6px 14px}
+.pill-info::before{content:"";position:absolute;inset:-4px -4px -6px -6px;z-index:-1;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M58 4 C 85 3, 98 10, 97 20 C 96 31, 78 37, 50 37 C 22 37, 3 31, 3 20 C 3 9, 22 3, 46 3 C 60 3, 70 5, 76 8' fill='none' stroke='%235c5c5c' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+
+#empty-state{font-family:var(--hand);font-size:26px;margin-top:22px;color:var(--red-pen)}
+footer{margin-top:72px;font-family:var(--hand);font-size:20px;color:var(--pencil)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="frame" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path vector-effect="non-scaling-stroke" d="M-2 6 C 30 2, 70 5, 102 1.5 M98.5 -4 C 99.8 30, 97.6 70, 99.4 104 M103 95 C 70 98.5, 30 94, -1.5 97.5 M1.8 102 C 0.4 70, 2.6 30, 0.6 -3"/>
+      <path vector-effect="non-scaling-stroke" style="opacity:.45" d="M1 3 C 35 6, 66 1, 99 4.5 L 97.5 98 C 64 95, 36 100, 2.5 96.5 Z"/>
+    </symbol>
+    <symbol id="uline" viewBox="0 0 400 14" preserveAspectRatio="none">
+      <path class="ink-on" pathLength="1" d="M3 9 C 80 5.5, 200 8.5, 300 6 C 340 5, 375 6.5, 397 4.5"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="wrap">
+  <header class="row">
+    <p class="note">today</p>
+    <div>
+      <h1>One list for <span class="uword">today<svg class="pen" aria-hidden="true" style="--d:.35s"><use href="#uline" width="100%" height="100%"/></svg></span></h1>
+      <p class="lede">One is due today. Tick a task when it is finished.</p>
+      <div class="actions">
+        <button id="add-task" class="btn btn-primary">
+          <svg class="draw pen" aria-hidden="true"><use href="#frame" width="100%" height="100%"/></svg>
+          <svg class="plus pen" viewBox="0 0 22 22" aria-hidden="true"><path d="M11.5 3 C 10.8 8, 11.2 14, 10.6 19.5 M3 11.2 C 8 10.6, 14 11.4, 19.4 10.4"/></svg>
+          Add a task
+        </button>
+        <button class="btn btn-link">See what it does
+          <svg class="arrow pen" viewBox="0 0 46 20" aria-hidden="true"><path class="ink-on" pathLength="1" style="--d:.7s" d="M2 12 C 14 8, 28 8, 42 10"/><path d="M34 4.5 L42 10 L33.5 15"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="row" style="margin-top:76px" aria-label="Today in numbers">
+    <p class="note">so far</p>
+    <div class="tally">
+      <div class="count">
+        <svg class="stat-icon pen" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 16 C 7 18, 10 22, 12 26 C 16 16, 21 9, 27 4"/></svg>
+        <div class="stat-num" id="done-count">1</div><div class="stat-label">done<br>today</div>
+      </div>
+      <div class="count">
+        <svg class="stat-icon pen" viewBox="0 0 30 30" aria-hidden="true"><path d="M7 3.5 C 13 4, 18 3, 23.5 3.6 M7.4 26.5 C 13 26, 18 27, 23 26.3 M8 4 C 8.5 10, 14 13, 15 15 C 16 17, 22 20, 22.6 26 M22.5 4 C 22 10, 16 13, 15 15 C 14 17, 8.5 20, 8 26 M11 23.5 C 13 21.5, 17 21.5, 19.5 23.4"/></svg>
+        <div class="stat-num">2</div><div class="stat-label">in<br>progress</div>
+      </div>
+      <div class="count">
+        <svg class="stat-icon pen" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3 C 17 9, 24 12, 24 19 C 24 24, 20 27.5, 15 27.5 C 10 27.5, 6 24, 6.2 19 C 6.4 14, 10 12, 11 8 C 13 11, 13 14, 15.5 15 C 17 12, 16 7, 15 3 Z"/></svg>
+        <div class="stat-num">5</div><div class="stat-label">day<br>streak</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row" style="margin-top:84px">
+    <div class="note">your tasks
+      <svg class="pencil" width="120" height="60" viewBox="0 0 120 60" aria-hidden="true"><path class="ink-on" pathLength="1" style="--d:.9s" d="M8 6 C 14 30, 50 48, 108 44"/><path d="M98 36 L108.5 44 L97 50"/></svg>
+    </div>
+    <div>
+      <h2>Today's focus</h2>
+      <ul id="task-list">
+        <li class="task done" data-id="1"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Review the Q3 roadmap</span><span class="pill pill-good">Done</span></li>
+        <li class="task" data-id="2"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Draft onboarding email</span><span class="pill pill-warn">Due today</span></li>
+        <li class="task" data-id="3"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Sync with design team</span><span class="pill pill-info">Meeting</span></li>
+      </ul>
+      <p id="empty-state" hidden>All done. Nothing left for today.</p>
+    </div>
+  </section>
+
+  <footer class="row"><span></span><p>Taskflow, kept by a small team.</p></footer>
+</main>
+<script>
+  const list = document.getElementById('task-list');
+  const doneCount = document.getElementById('done-count');
+  const empty = document.getElementById('empty-state');
+  function refresh() {
+    const done = list.querySelectorAll('.task.done').length;
+    doneCount.textContent = done;
+    empty.hidden = done < list.querySelectorAll('.task').length;
+  }
+  list.addEventListener('click', e => {
+    const check = e.target.closest('.task-check');
+    if (check) { check.closest('.task').classList.toggle('done'); refresh(); }
+  });
+  document.getElementById('add-task').addEventListener('click', () => {
+    const li = document.createElement('li');
+    li.className = 'task';
+    li.dataset.id = Date.now();
+    li.innerHTML = '<button class="task-check" aria-label="Mark done"></button><span class="task-title">New task</span><span class="pill pill-info">New</span>';
+    list.appendChild(li);
+    refresh();
+  });
+</script>
+</body>
+</html>

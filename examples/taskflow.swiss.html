@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskflow. Today</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --ink:#000000; --quiet:#4a4a4a; --rule:#000000; --signal:#e30613;
+  --gut:24px; --m:48px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:400 18px/1.45 Archivo,sans-serif}
+h1,h2,p,ul{margin:0;padding:0}
+ul{list-style:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+.page{max-width:1280px;margin:0 auto;padding:0 var(--m) 64px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gut)}
+.mono{font-family:'IBM Plex Mono',monospace}
+.quiet{color:var(--quiet)}
+
+/* the visible grid: column ruler */
+.ruler{padding-top:24px}
+.ruler span{border-left:1px solid var(--rule);font:400 12px/1 'IBM Plex Mono',monospace;color:var(--quiet);padding:4px 0 0 6px;height:22px}
+.mast{border-top:4px solid var(--rule);padding-top:12px;font-size:15px}
+.mast .a{grid-column:1/5;font-weight:800;letter-spacing:-.01em}
+.mast .b{grid-column:5/10}
+.mast .c{grid-column:10/13;text-align:right}
+
+/* head */
+.head{padding:56px 0 48px}
+h1{grid-column:1/8;font-weight:800;font-size:168px;line-height:.82;letter-spacing:-.055em}
+.head-side{grid-column:8/13;align-self:end;border-top:1px solid var(--rule);padding-top:10px;display:flex;flex-direction:column;gap:28px}
+.lede{font-size:28px;line-height:1.2;letter-spacing:-.01em}
+.actions{display:flex;gap:0;border-top:1px solid var(--rule)}
+.btn{cursor:pointer;border:0;background:none;padding:14px 0;font-weight:600;font-size:17px;text-align:left;flex:1}
+.btn-primary{background:var(--ink);color:var(--bg);padding:14px 16px;margin-right:var(--gut)}
+.btn-primary:hover{background:var(--signal)}
+.btn-link{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.btn-link:hover{text-decoration-thickness:3px}
+
+/* sections */
+section{border-top:4px solid var(--rule);padding-top:14px}
+.hang{grid-column:1/5;padding-right:12px}
+.hang .n{font:600 14px/1 'IBM Plex Mono',monospace;display:block;margin-bottom:14px}
+h2{font-weight:800;font-size:56px;line-height:.95;letter-spacing:-.04em}
+.body{grid-column:5/13}
+
+/* counts */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-left:1px solid var(--rule)}
+.stat{border-right:1px solid var(--rule);padding:0 16px 8px}
+.stat:last-child{border-right:0}
+.stat-num{font:600 96px/1 'IBM Plex Mono',monospace;letter-spacing:-.06em}
+.stat-label{font-size:16px;font-weight:600;margin-top:12px}
+.stat-label .quiet{font-weight:400}
+
+.tasks{margin-top:72px}
+.tasks .hang p{margin-top:18px;font-size:16px}
+
+/* task rows */
+#task-list{border-top:1px solid var(--rule);counter-reset:t}
+.task{counter-increment:t;display:grid;grid-template-columns:48px 36px 1fr 180px;align-items:center;column-gap:16px;
+  border-bottom:1px solid var(--rule);padding:18px 0;position:relative}
+.task::before{content:counter(t,decimal-leading-zero);font:400 14px/1 'IBM Plex Mono',monospace;color:var(--quiet)}
+.task-check{width:28px;height:28px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;padding:0;
+  display:grid;place-items:center;font-weight:800;font-size:18px;line-height:1}
+.task-check:hover{background:var(--ink)}
+.task.done .task-check{background:var(--ink)}
+.task.done .task-check::after{content:"\00d7";color:var(--bg)}
+.task-title{font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.task.done .task-title{text-decoration:line-through;text-decoration-thickness:2px;color:var(--quiet);font-weight:400}
+
+/* status: label always present; red square only for attention */
+.pill{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;justify-self:start}
+.pill::before{content:"";width:12px;height:12px;flex:none;border:2px solid var(--ink)}
+.pill-good{font-weight:400;color:var(--quiet)}
+.pill-good::before{background:var(--ink);border-color:var(--ink)}
+.pill-warn::before{background:var(--signal);border-color:var(--signal)}
+.pill-info::before{border-radius:0}
+.task:has(.pill-warn)::after{content:"";position:absolute;left:-16px;top:-1px;bottom:-1px;width:6px;background:var(--signal)}
+
+#empty-state{padding:18px 0;font-size:24px;font-weight:800;letter-spacing:-.02em;border-bottom:1px solid var(--rule)}
+#empty-state[hidden]{display:none}
+
+footer{margin-top:96px;border-top:1px solid var(--rule);padding-top:10px;font-size:14px}
+footer .a{grid-column:1/5;font-weight:600}
+footer .b{grid-column:5/13}
+
+@media (max-width:860px){
+  :root{--m:16px;--gut:12px}
+  .ruler{display:none}
+  h1{grid-column:1/13;font-size:96px}
+  .head-side,.hang,.body,.mast .a,.mast .b,.mast .c,footer .a,footer .b{grid-column:1/13;text-align:left}
+  .head-side{margin-top:32px}
+  .hang{margin-bottom:24px}
+  .stat-num{font-size:56px}
+  .task{grid-template-columns:32px 36px 1fr;row-gap:8px}
+  .pill{grid-column:3}
+  .task:has(.pill-warn)::after{left:-12px;width:4px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="grid ruler mono" aria-hidden="true">
+    <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span><span>09</span><span>10</span><span>11</span><span>12</span>
+  </div>
+  <header class="grid mast">
+    <div class="a">Taskflow</div>
+    <div class="b">Tasks, today</div>
+    <div class="c mono">Day 5</div>
+  </header>
+
+  <main>
+    <div class="grid head">
+      <h1>Today</h1>
+      <div class="head-side">
+        <p class="lede">Three tasks. One due today.</p>
+        <div class="actions">
+          <button id="add-task" class="btn btn-primary">Add task +</button>
+          <button class="btn btn-link">Features &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="grid" aria-labelledby="count-h">
+      <div class="hang"><span class="n">01</span><h2 id="count-h">Count</h2></div>
+      <div class="body stats">
+        <div class="stat"><div class="stat-num" id="done-count">1</div><div class="stat-label">Done <span class="quiet">today</span></div></div>
+        <div class="stat"><div class="stat-num">2</div><div class="stat-label">In progress</div></div>
+        <div class="stat"><div class="stat-num">5</div><div class="stat-label">Day streak</div></div>
+      </div>
+    </section>
+
+    <section class="grid tasks" aria-labelledby="tasks-h">
+      <div class="hang"><span class="n">02</span><h2 id="tasks-h">Tasks</h2><p class="quiet">Today. Tick to close.</p></div>
+      <div class="body">
+        <ul id="task-list">
+          <li class="task done" data-id="1"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Review the Q3 roadmap</span><span class="pill pill-good">Done</span></li>
+          <li class="task" data-id="2"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Draft onboarding email</span><span class="pill pill-warn">Due today</span></li>
+          <li class="task" data-id="3"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Sync with design team</span><span class="pill pill-info">Meeting</span></li>
+        </ul>
+        <p id="empty-state" hidden>All done.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="grid">
+    <div class="a">Taskflow</div>
+    <div class="b quiet">Built by the Taskflow team.</div>
+  </footer>
+</div>
+<script>
+  const list = document.getElementById('task-list');
+  const doneCount = document.getElementById('done-count');
+  const empty = document.getElementById('empty-state');
+  function refresh() {
+    const done = list.querySelectorAll('.task.done').length;
+    doneCount.textContent = done;
+    empty.hidden = done < list.querySelectorAll('.task').length;
+  }
+  list.addEventListener('click', e => {
+    const check = e.target.closest('.task-check');
+    if (check) { check.closest('.task').classList.toggle('done'); refresh(); }
+  });
+  document.getElementById('add-task').addEventListener('click', () => {
+    const li = document.createElement('li');
+    li.className = 'task';
+    li.dataset.id = Date.now();
+    li.innerHTML = '<button class="task-check" aria-label="Mark done"></button><span class="task-title">New task</span><span class="pill pill-info">New</span>';
+    list.appendChild(li);
+    refresh();
+  });
+</script>
+</body>
+</html>

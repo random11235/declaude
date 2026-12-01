@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notewell · Pricing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f0e; --panel: #161a18; --ink: #e6ede9; --quiet: #8fa39a;
+    --line: #2b332f; --control: #5f6f67; --amber: #ffb000; --live: #39ff88;
+    --r: 2px;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --sans: "IBM Plex Sans", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  body { color: var(--ink); font: 400 16px/1.5 var(--sans); font-variant-numeric: tabular-nums; }
+  h1, h2, h3, p { margin: 0; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); }
+  .strip { display: flex; align-items: center; gap: 12px; height: 32px; padding: 0 12px; background: var(--bg);
+    border-bottom: 1px solid var(--line); font: 600 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--quiet); }
+  .strip .idx { color: var(--ink); }
+  .strip .sp { flex: 1; }
+  .strip h2 { font: inherit; }
+
+  .lamp { display: inline-flex; align-items: center; gap: 8px; font: 600 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+  .lamp::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+  .lamp.live { color: var(--live); }
+  .lamp.amber { color: var(--amber); }
+
+  .g { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; flex: none; }
+
+  .bar { display: flex; align-items: center; gap: 16px; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r);
+    font: 600 13px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+  .bar .brand { display: flex; align-items: center; gap: 8px; }
+  .bar .q { color: var(--quiet); }
+  .bar .sp { flex: 1; }
+
+  /* header console */
+  .console { display: grid; grid-template-columns: 1fr 360px; }
+  .console .main { padding: 20px 16px 16px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+  h1 { font: 600 48px/1.02 var(--mono); text-transform: uppercase; letter-spacing: -.03em; }
+  h1 .q { color: var(--quiet); }
+  .lede { font-size: 17px; color: var(--quiet); max-width: 600px; }
+  .side { padding: 16px; display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+  .side .lbl { font: 600 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--quiet); }
+
+  /* billing switch: segmented */
+  .toggle { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--control); border-radius: var(--r); }
+  .toggle button { height: 40px; border: 0; background: transparent; color: var(--quiet); cursor: pointer; border-radius: 0;
+    font: 600 13px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .toggle button + button { border-left: 1px solid var(--control); }
+  .toggle button:hover { color: var(--ink); }
+  .toggle button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .toggle button[aria-pressed="true"]::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--bg); }
+  .save { font-size: 11px; color: var(--amber); }
+  .toggle button[aria-pressed="true"] .save { color: var(--bg); }
+
+  button:focus-visible, summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+  /* plan channels */
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .plan { border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+  .plan:last-child { border-right: 0; }
+  .plan .head { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 12px; border-bottom: 1px solid var(--line);
+    font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--quiet); }
+  .plan.featured { box-shadow: inset 0 2px 0 var(--amber); }
+  .plan .body { padding: 16px 12px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .plan h3 { display: flex; align-items: center; gap: 8px; font: 600 20px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .02em; }
+  .plan-desc { color: var(--quiet); font-size: 15px; }
+  .readout { display: flex; align-items: baseline; gap: 8px; padding: 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg); }
+  .price { font: 600 48px/1 var(--mono); letter-spacing: -.03em; }
+  .per { color: var(--quiet); font: 600 12px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+  .cta { margin: 12px; height: 40px; border-radius: var(--r); border: 1px solid var(--control); background: transparent; color: var(--ink);
+    font: 600 13px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; cursor: pointer; }
+  .cta:hover { border-color: var(--ink); }
+  .featured .cta { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .featured .cta:hover { background: var(--live); border-color: var(--live); }
+  .features { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  .features li { display: flex; gap: 10px; align-items: center; padding: 8px 12px; font-size: 15px; border-bottom: 1px solid var(--line); }
+  .features li:last-child { border-bottom: 0; }
+  .features .g { color: var(--live); }
+
+  /* faq */
+  .faq-grid { display: grid; grid-template-columns: 280px 1fr; }
+  .faq-side { padding: 16px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+  .faq-side .h { font: 600 20px/1.2 var(--mono); text-transform: uppercase; }
+  .faq-sub { color: var(--quiet); font-size: 15px; }
+  details { border-bottom: 1px solid var(--line); }
+  details:last-child { border-bottom: 0; }
+  summary { list-style: none; display: grid; grid-template-columns: 40px 1fr 20px; align-items: center; min-height: 48px; padding-right: 12px; cursor: pointer; font-weight: 600; }
+  summary::-webkit-details-marker { display: none; }
+  summary .n { font: 600 12px/1 var(--mono); color: var(--quiet); padding-left: 12px; }
+  summary .g { transition: none; }
+  details[open] summary .g { transform: rotate(45deg); }
+  summary:hover { color: var(--live); }
+  details p { color: var(--quiet); padding: 0 16px 14px 40px; max-width: 640px; }
+
+  footer { display: flex; justify-content: space-between; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r);
+    font: 600 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--quiet); }
+
+  @media (max-width: 860px) {
+    .console, .plans, .faq-grid { grid-template-columns: 1fr; }
+    .console .main, .faq-side { border-right: 0; border-bottom: 1px solid var(--line); }
+    .plan { border-right: 0; border-bottom: 1px solid var(--line); }
+    h1 { font-size: 34px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="bar">
+    <span class="brand"><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h7l3 3v9H3z"/><path d="M6 7h4M6 10h4"/></svg>Notewell</span>
+    <span class="q">Plans · Billing</span>
+    <span class="sp"></span>
+    <span class="lamp live">Trial open · 14 days</span>
+  </div>
+
+  <header class="panel">
+    <div class="strip"><span class="idx">01</span><span>Pricing</span><span class="sp"></span><span>3 plans</span></div>
+    <div class="console">
+      <div class="main">
+        <h1>Pricing <span class="q">/ any team size</span></h1>
+        <p class="lede">Start free. Upgrade when you need to. No hidden fees.</p>
+      </div>
+      <div class="side">
+        <span class="lbl">Billing period</span>
+        <div class="toggle" role="group" aria-label="Billing period">
+          <button id="bill-month" aria-pressed="true">Monthly</button>
+          <button id="bill-year" aria-pressed="false">Yearly <span class="save">−20%</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="strip"><span class="idx">02</span><span>Plans</span><span class="sp"></span><span>USD</span></div>
+    <div class="plans">
+      <section class="plan">
+        <div class="head"><span>CH 01</span><span>Free</span></div>
+        <div class="body">
+          <h3><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="6" height="6"/></svg>Starter</h3>
+          <p class="plan-desc">For one person, getting started.</p>
+        </div>
+        <div class="readout"><span class="price" data-month="0" data-year="0">$0</span> <span class="per">/ month</span></div>
+        <button class="cta">Start free</button>
+        <ul class="features">
+          <li><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l3 3 7-7"/></svg>Up to 100 notes</li>
+          <li><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l3 3 7-7"/></svg>Sync across 2 devices</li>
+          <li><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l3 3 7-7"/></svg>Basic search</li>
+        </ul>
+      </section>
+      <section class="plan featured">
+        <div class="head"><span>CH 02</span><span class="badge lamp amber">Most chosen</span></div>
+        <div class="body">
+          <h3><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10"/><rect x="6" y="6" width="4" height="4"/></svg>Pro</h3>
+          <p class="plan-desc">For daily work. Full history and search.</p>
+        </div>
+        <div class="readout"><span class="price" data-month="12" data-year="10">$12</span> <span class="per">/ month</span></div>
+        <button class="cta">Start 14-day trial</button>
+        <ul class="features">
+          <li><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l3 3 7-7"/></svg>Unlimited notes</li>
+          <li><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l3 3 7-7"/></svg>Sync across all devices</li>
+          <li><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l3 3 7-7"/></svg>AI search</li>
+          <li><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l3 3 7-7"/></svg>Version history</li>
+        </ul>
+      </section>
+      <section class="plan">
+        <div class="head"><span>CH 03</span><span>Per seat</span></div>
+        <div class="body">
+          <h3><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>Team</h3>
+          <p class="plan-desc">For shared workspaces and admins.</p>
+        </div>
+        <div class="readout"><span class="price" data-month="24" data-year="19">$24</span> <span class="per">/ user / month</span></div>
+        <button class="cta">Contact sales</button>
+        <ul class="features">
+          <li><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l3 3 7-7"/></svg>Everything in Pro</li>
+          <li><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l3 3 7-7"/></svg>Shared workspaces</li>
+          <li><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l3 3 7-7"/></svg>Admin controls</li>
+          <li><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l3 3 7-7"/></svg>Priority support</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel faq" aria-labelledby="faq-h">
+    <div class="strip"><span class="idx">03</span><h2 id="faq-h">Questions</h2><span class="sp"></span><span>3 entries</span></div>
+    <div class="faq-grid">
+      <div class="faq-side">
+        <p class="h">FAQ</p>
+        <p class="faq-sub">Not listed here? Contact support.</p>
+      </div>
+      <div>
+        <details><summary><span class="n">Q1</span><span>Can I switch plans later?</span><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></summary><p>Yes. Upgrade or downgrade at any time; the difference is prorated.</p></details>
+        <details><summary><span class="n">Q2</span><span>Is there a free trial?</span><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></summary><p>Pro has a 14-day trial. No card required.</p></details>
+        <details><summary><span class="n">Q3</span><span>What happens to my notes if I cancel?</span><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></summary><p>They stay yours. Export them at any time.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <footer><span>Notewell</span><span>Built for note-takers</span></footer>
+</main>
+<script>
+  const month = document.getElementById('bill-month');
+  const year = document.getElementById('bill-year');
+  function setBilling(yearly) {
+    month.setAttribute('aria-pressed', String(!yearly));
+    year.setAttribute('aria-pressed', String(yearly));
+    document.querySelectorAll('.price').forEach(p => { p.textContent = '$' + p.dataset[yearly ? 'year' : 'month']; });
+  }
+  month.addEventListener('click', () => setBilling(false));
+  year.addEventListener('click', () => setBilling(true));
+</script>
+</body>
+</html>

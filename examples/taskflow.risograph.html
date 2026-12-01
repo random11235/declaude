@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskflow: today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff;
+  --ink:#1a1a6e;       /* riso blue: text, blocks, rules */
+  --spot:#ff48b0;      /* fluorescent pink: meaning only, fills and big shapes */
+  --overprint:#6b2a8f; /* pink over blue */
+  --quiet:#3d3d7a;
+  --rule:4px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:400 17px/1.5 'Work Sans',sans-serif;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden}
+h1,h2,p{margin:0}
+/* grain: one light sheet over the page */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1  0 0 0 0 .1  0 0 0 0 .43  0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.disp{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-stretch:75%;font-variation-settings:'wdth' 75,'opsz' 96;line-height:.88;letter-spacing:-.01em}
+.mis{text-shadow:3px 3px 0 var(--spot)}
+:focus-visible{outline:4px solid var(--spot);outline-offset:3px}
+
+/* ---------- hero: one flat ink block, knocked-out type ---------- */
+.hero{background:var(--ink);color:#fff;position:relative;overflow:hidden;padding:56px 64px 0}
+.sun{position:absolute;right:-90px;top:-70px;width:460px;height:460px}
+.hero-in{position:relative;max-width:1152px;margin:0 auto}
+.kicker{display:flex;gap:14px;align-items:center;font-weight:600;font-size:16px}
+.kicker b{background:#fff;color:var(--ink);padding:3px 10px;font-weight:700}
+h1{font-size:clamp(84px,14vw,196px);margin:22px 0 26px;max-width:800px;line-height:.84}
+.sub{font-size:21px;max-width:560px}
+.actions{display:flex;gap:16px;margin-top:30px;flex-wrap:wrap}
+.btn{font:700 17px 'Work Sans',sans-serif;padding:14px 22px;border:3px solid #fff;background:none;color:#fff;cursor:pointer;border-radius:0;
+  display:inline-flex;gap:10px;align-items:center;transition:transform .12s steps(2,end),box-shadow .12s steps(2,end)}
+.btn-primary{background:#fff;color:var(--ink);box-shadow:5px 5px 0 var(--spot)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--spot)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--spot)}
+.btn svg{flex:none}
+
+/* stats: a ruled strip printed along the bottom of the block */
+.stats{display:grid;grid-template-columns:1.3fr 1fr 1fr;margin-top:56px;border-top:var(--rule) solid #fff}
+.stat{padding:20px 24px 30px;display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:end}
+.stat + .stat{border-left:var(--rule) solid #fff}
+.stat:first-child{padding-left:0}
+.stat svg{grid-row:span 2;align-self:center}
+.stat-num{font-size:84px}
+.stat-label{font-size:16px;font-weight:500}
+
+/* ---------- task list: rules, not boxes ---------- */
+.today{max-width:1280px;margin:0 auto;padding:72px 64px 40px;display:grid;grid-template-columns:300px 1fr;gap:56px;align-items:start}
+.today-head h2{font-size:120px;color:var(--ink)}
+.today-head p{margin-top:18px;color:var(--quiet);font-size:17px;max-width:240px}
+.key{margin-top:28px;display:flex;flex-direction:column;gap:10px;font-size:15px;color:var(--quiet);font-weight:500}
+.key span{display:flex;gap:10px;align-items:center}
+
+#task-list{list-style:none;padding:0;margin:0;border-top:8px solid var(--ink)}
+.task{display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;padding:32px 0;border-bottom:var(--rule) solid var(--ink)}
+.task-title{font-size:28px;font-weight:600}
+.task.done .task-title{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--spot);color:var(--quiet)}
+
+/* status = shape: ring open, half-fill in progress, full disc done */
+.task-check{width:40px;height:40px;border-radius:50%;border:4px solid var(--ink);background:var(--bg);cursor:pointer;padding:0;position:relative;
+  box-shadow:3px 3px 0 var(--spot)}
+.task.wip .task-check{background:linear-gradient(90deg,var(--ink) 50%,var(--bg) 50%)}
+.task.done .task-check{background:var(--spot);box-shadow:3px 3px 0 var(--ink)}
+.task.done .task-check::after{content:"";position:absolute;left:10px;top:4px;width:9px;height:17px;border:solid var(--ink);border-width:0 5px 5px 0;transform:rotate(45deg)}
+.task-check:hover{box-shadow:5px 5px 0 var(--spot)}
+
+/* label always present; flat, square */
+.pill{font-weight:700;font-size:14px;padding:5px 12px;border:3px solid var(--ink);color:var(--ink);background:var(--bg);white-space:nowrap}
+.pill-good,.task.done .pill{background:var(--spot);border-color:var(--spot)}
+.pill-warn{background:var(--ink);color:#fff}
+.pill-info{background:var(--bg)}
+
+#empty-state{margin-top:28px;padding:22px 26px;background:var(--spot);color:var(--ink);font-weight:700;font-size:20px}
+
+footer{max-width:1280px;margin:0 auto;padding:28px 64px 48px;color:var(--quiet);font-size:15px}
+footer span{border-top:var(--rule) solid var(--ink);padding-top:12px;display:inline-block}
+
+@media (max-width:800px){
+  .hero{padding:40px 16px 0}
+  .stats{grid-template-columns:1fr}
+  .stat + .stat{border-left:0;border-top:var(--rule) solid #fff}
+  .stat{padding-left:0}
+  .sun{width:280px;height:280px;right:-110px}
+  .today{grid-template-columns:1fr;padding:48px 16px 24px;gap:28px}
+  .today-head h2{font-size:76px}
+  footer{padding:24px 16px 40px}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn{transition:none}
+  .btn:hover,.btn:active{transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <!-- pink sun, printed a few px off its ring, overprint where it meets -->
+  <svg class="sun" aria-hidden="true" viewBox="0 0 460 460">
+    <circle cx="233" cy="233" r="222" fill="none" stroke="#ff48b0" stroke-width="4"/>
+    <circle cx="230" cy="230" r="180" fill="#ff48b0"/>
+    <circle cx="230" cy="230" r="180" fill="#6b2a8f" clip-path="inset(50% 0 0 0)"/>
+  </svg>
+  <div class="hero-in">
+    <p class="kicker"><b>Today</b> 3 tasks</p>
+    <h1 class="disp mis">Today’s<br>tasks.</h1>
+    <p class="sub">One is due today. Tick a task when it is finished.</p>
+    <div class="actions">
+      <button id="add-task" class="btn btn-primary">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 0h4v7h7v4h-7v7H7v-7H0V7h7z" fill="currentColor"/></svg>
+        Add a task
+      </button>
+      <button class="btn">See what it does
+        <svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M0 6h12V0l8 8-8 8v-6H0z" fill="currentColor"/></svg>
+      </button>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="#ff48b0"/><circle cx="26" cy="26" r="24" fill="#fff"/><path d="M15 26l7 7 14-14" fill="none" stroke="#1a1a6e" stroke-width="6"/></svg>
+        <div class="stat-num disp" id="done-count">1</div>
+        <div class="stat-label">Done today</div>
+      </div>
+      <div class="stat">
+        <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="#ff48b0"/><circle cx="26" cy="26" r="21" fill="#1a1a6e" stroke="#fff" stroke-width="6"/><path d="M26 5a21 21 0 0 1 0 42z" fill="#fff"/></svg>
+        <div class="stat-num disp">2</div>
+        <div class="stat-label">In progress</div>
+      </div>
+      <div class="stat">
+        <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><path d="M31 6c4 10 15 15 15 28a16 16 0 0 1-32 0c0-7 4-11 7-14 0 6 3 9 6 9-2-8 0-16 4-23z" fill="#ff48b0"/><path d="M27 2c4 10 15 15 15 28a16 16 0 0 1-32 0c0-7 4-11 7-14 0 6 3 9 6 9-2-8 0-16 4-23z" fill="#fff"/></svg>
+        <div class="stat-num disp">5</div>
+        <div class="stat-label">Days in a row</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="today">
+    <div class="today-head">
+      <h2 class="disp mis">Today</h2>
+      <p>Three things on the list. Hit the circle when one's done.</p>
+      <div class="key" aria-hidden="true">
+        <span><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="#fff" stroke="#1a1a6e" stroke-width="3"/></svg>Open</span>
+        <span><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="#fff" stroke="#1a1a6e" stroke-width="3"/><path d="M11 2a9 9 0 0 0 0 18z" fill="#1a1a6e"/></svg>In progress</span>
+        <span><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#ff48b0"/></svg>Done</span>
+      </div>
+    </div>
+    <div>
+      <ul id="task-list">
+        <li class="task done" data-id="1"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Review the Q3 roadmap</span><span class="pill pill-good">Done</span></li>
+        <li class="task wip" data-id="2"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Draft onboarding email</span><span class="pill pill-warn">Due today</span></li>
+        <li class="task" data-id="3"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Sync with design team</span><span class="pill pill-info">Meeting</span></li>
+      </ul>
+      <p id="empty-state" hidden>No tasks left today.</p>
+    </div>
+  </section>
+</main>
+
+<footer><span>Taskflow. Made by a small team.</span></footer>
+
+<script>
+  const list = document.getElementById('task-list');
+  const doneCount = document.getElementById('done-count');
+  const empty = document.getElementById('empty-state');
+  function refresh() {
+    const done = list.querySelectorAll('.task.done').length;
+    doneCount.textContent = done;
+    empty.hidden = done < list.querySelectorAll('.task').length;
+  }
+  list.addEventListener('click', e => {
+    const check = e.target.closest('.task-check');
+    if (check) { check.closest('.task').classList.toggle('done'); refresh(); }
+  });
+  document.getElementById('add-task').addEventListener('click', () => {
+    const li = document.createElement('li');
+    li.className = 'task';
+    li.dataset.id = Date.now();
+    li.innerHTML = '<button class="task-check" aria-label="Mark done"></button><span class="task-title">New task</span><span class="pill pill-info">New</span>';
+    list.appendChild(li);
+    refresh();
+  });
+</script>
+</body>
+</html>

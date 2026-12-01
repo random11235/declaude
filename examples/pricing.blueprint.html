@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notewell · Pricing · Sheet P-01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b2a4a;
+    --ink: #eaf2ff;
+    --quiet: #9db8d9;
+    --line: #eaf2ff;
+    --accent: #ffd23f;   /* the plan that matters now */
+    --done: #7ee0a1;     /* included / saving */
+    --grid: rgba(157,184,217,.10);
+    --radius: 0;
+    --mono: "Space Mono", ui-monospace, monospace;
+    --sans: "IBM Plex Sans", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink); font: 16px/1.55 var(--sans);
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .ticked { position: relative; border: 1px solid var(--line); }
+  .ticked::before {
+    content: ""; position: absolute; inset: -7px; pointer-events: none;
+    background:
+      linear-gradient(var(--line),var(--line)) 0 7px / 14px 1px no-repeat,
+      linear-gradient(var(--line),var(--line)) 7px 0 / 1px 14px no-repeat,
+      linear-gradient(var(--line),var(--line)) 100% 7px / 14px 1px no-repeat,
+      linear-gradient(var(--line),var(--line)) calc(100% - 7px) 0 / 1px 14px no-repeat,
+      linear-gradient(var(--line),var(--line)) 0 calc(100% - 7px) / 14px 1px no-repeat,
+      linear-gradient(var(--line),var(--line)) 7px 100% / 1px 14px no-repeat,
+      linear-gradient(var(--line),var(--line)) 100% calc(100% - 7px) / 14px 1px no-repeat,
+      linear-gradient(var(--line),var(--line)) calc(100% - 7px) 100% / 1px 14px no-repeat;
+  }
+
+  .sheet { max-width: 1160px; margin: 40px auto 48px; padding: 0 40px; }
+  .mono { font-family: var(--mono); }
+
+  /* Head: title left, billing control in a title block right */
+  .head { display: grid; grid-template-columns: 1fr 340px; border-bottom: 1px solid var(--line); }
+  .head-main { padding: 36px 40px 34px; }
+  .ref { font: 400 13px/1 var(--mono); color: var(--quiet); letter-spacing: .04em; margin: 0 0 18px; text-transform: uppercase; }
+  .ref b { color: var(--ink); font-weight: 400; }
+  h1 { font: 700 46px/1.05 var(--mono); text-transform: uppercase; letter-spacing: -.02em; margin: 0 0 16px; }
+  .lede { margin: 0; color: var(--quiet); max-width: 36em; }
+
+  .billing { border-left: 1px solid var(--line); padding: 24px 24px 22px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; }
+  .label { font: 400 13px/1 var(--mono); text-transform: uppercase; color: var(--quiet); margin: 0; }
+  .toggle { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); }
+  .toggle button {
+    border: 0; background: transparent; color: var(--ink); cursor: pointer; border-radius: var(--radius);
+    font: 700 14px/1 var(--mono); text-transform: uppercase; padding: 14px 10px; display: flex; gap: 8px; align-items: center; justify-content: center;
+  }
+  .toggle button + button { border-left: 1px solid var(--line); }
+  .toggle button::before { content: ""; width: 10px; height: 10px; border: 1px solid currentColor; flex: none; }
+  .toggle button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .toggle button[aria-pressed="true"]::before { background: currentColor; }
+  .toggle button[aria-pressed="false"]:hover { background: rgba(234,242,255,.08); }
+  .save { font: 400 12px/1 var(--mono); color: var(--done); border: 1px solid currentColor; padding: 3px 5px; white-space: nowrap; }
+  .toggle button[aria-pressed="true"] .save { color: var(--bg); }
+
+  /* Plans: one drawn table, columns split by rules */
+  .plans { display: grid; grid-template-columns: 1fr 1.15fr 1fr; border-bottom: 1px solid var(--line); }
+  .plan { padding: 30px 32px 30px; position: relative; }
+  .plan + .plan { border-left: 1px solid var(--line); }
+  .plan.featured { box-shadow: inset 0 0 0 2px var(--accent); background: repeating-linear-gradient(135deg, rgba(255,210,63,.06) 0 1px, transparent 1px 9px); }
+  .plan-top { display: flex; justify-content: space-between; align-items: start; }
+  .plan-no { font: 400 13px var(--mono); color: var(--quiet); }
+  .plan h3 { font: 700 24px/1 var(--mono); text-transform: uppercase; margin: 14px 0 8px; }
+  .plan-desc { color: var(--quiet); font-size: 15px; margin: 0 0 22px; min-height: 2.9em; }
+  .price-row { display: flex; align-items: baseline; gap: 10px; border-top: 1px solid rgba(234,242,255,.35); border-bottom: 1px solid rgba(234,242,255,.35); padding: 14px 0; }
+  .price { font: 700 52px/1 var(--mono); letter-spacing: -.03em; }
+  .per { font: 400 13px var(--mono); color: var(--quiet); text-transform: uppercase; }
+  .cta {
+    display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 20px 0 22px; padding: 14px 16px;
+    border: 1px solid var(--line); border-radius: var(--radius); background: transparent; color: var(--ink);
+    font: 700 14px/1 var(--mono); text-transform: uppercase; cursor: pointer; text-align: left;
+  }
+  .cta:hover { background: rgba(234,242,255,.08); }
+  .featured .cta { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .featured .cta:hover { background: var(--ink); border-color: var(--ink); }
+  .features { list-style: none; padding: 0; margin: 0; }
+  .features li { display: grid; grid-template-columns: 22px 1fr; align-items: center; padding: 7px 0; font-size: 15px; border-bottom: 1px dashed rgba(157,184,217,.45); }
+  .features li:last-child { border-bottom: 0; }
+  .features svg { color: var(--done); }
+
+  /* Callout for the featured plan */
+  .badge {
+    position: absolute; top: -1px; right: 24px; transform: translateY(-100%);
+    font: 700 13px/1 var(--mono); text-transform: uppercase; color: var(--bg); background: var(--accent);
+    padding: 7px 10px;
+  }
+
+  /* FAQ: heading left, notes right */
+  .faq { display: grid; grid-template-columns: 340px 1fr; }
+  .faq-head { padding: 30px 32px; border-right: 1px solid var(--line); }
+  .faq h2 { font: 700 24px/1.1 var(--mono); text-transform: uppercase; margin: 0 0 12px; }
+  .faq-sub { color: var(--quiet); margin: 0; font-size: 15px; }
+  .faq-list { counter-reset: q; }
+  details { border-bottom: 1px solid rgba(234,242,255,.35); counter-increment: q; }
+  details:last-child { border-bottom: 0; }
+  summary {
+    list-style: none; cursor: pointer; display: grid; grid-template-columns: 84px 1fr 24px; align-items: center;
+    padding: 20px 32px 20px 0; font: 500 17px/1.3 var(--sans);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "Q." counter(q, decimal-leading-zero); font: 400 13px var(--mono); color: var(--quiet); padding-left: 28px; }
+  summary::after { content: "+"; font: 400 20px/1 var(--mono); justify-self: end; }
+  details[open] summary::after { content: "\2212"; color: var(--accent); }
+  summary:hover { background: rgba(234,242,255,.05); }
+  details p { margin: 0; padding: 0 32px 22px 84px; color: var(--quiet); }
+
+  footer { display: flex; justify-content: space-between; font: 400 12px var(--mono); color: var(--quiet); text-transform: uppercase; margin-top: 18px; }
+
+  .draw { stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw .6s linear forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .draw { animation: none; stroke-dashoffset: 0; } }
+
+  @media (max-width: 860px) {
+    .sheet { padding: 0 16px; }
+    .head, .faq { grid-template-columns: 1fr; }
+    .head-main { padding: 28px 20px; }
+    h1 { font-size: 32px; }
+    .billing { border-left: 0; border-top: 1px solid var(--line); }
+    .plans { grid-template-columns: 1fr; }
+    .plan + .plan { border-left: 0; border-top: 1px solid var(--line); }
+    .plan.featured { margin-top: 30px; }
+    .faq-head { border-right: 0; border-bottom: 1px solid var(--line); padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <div class="ticked">
+    <header class="head">
+      <div class="head-main">
+        <p class="ref">Notewell &nbsp;/&nbsp; <b>Pricing</b> &nbsp;·&nbsp; Sheet P-01</p>
+        <h1>Three plans.<br>Any team size.</h1>
+        <p class="lede">Start free. Upgrade when you need more. No hidden fees.</p>
+      </div>
+      <div class="billing">
+        <p class="label" id="bill-label">Billing period</p>
+        <div class="toggle" role="group" aria-labelledby="bill-label">
+          <button id="bill-month" aria-pressed="true">Monthly</button>
+          <button id="bill-year" aria-pressed="false">Yearly <span class="save">Save 20%</span></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="plans">
+      <section class="plan">
+        <div class="plan-top">
+          <span class="plan-no">P.01</span>
+          <svg class="plan-icon" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect class="draw" x="12.5" y="12.5" width="15" height="15" fill="none" stroke="var(--ink)" stroke-width="1"/></svg>
+        </div>
+        <h3>Starter</h3>
+        <p class="plan-desc">For one person getting started.</p>
+        <div class="price-row"><span class="price" data-month="0" data-year="0">$0</span> <span class="per">/ month</span></div>
+        <button class="cta">Start free <svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor" fill="none" stroke-linecap="square"/></svg></button>
+        <ul class="features">
+          <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>Up to 100 notes</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>Sync across 2 devices</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>Basic search</li>
+        </ul>
+      </section>
+      <section class="plan featured">
+        <span class="badge">Most chosen</span>
+        <div class="plan-top">
+          <span class="plan-no">P.02</span>
+          <svg class="plan-icon" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect class="draw" x="8.5" y="14.5" width="15" height="15" fill="none" stroke="var(--accent)" stroke-width="1"/><rect class="draw" x="16.5" y="8.5" width="15" height="15" fill="var(--accent)" stroke="var(--accent)" stroke-width="1"/></svg>
+        </div>
+        <h3>Pro</h3>
+        <p class="plan-desc">Unlimited notes, search and history.</p>
+        <div class="price-row"><span class="price" data-month="12" data-year="10">$12</span> <span class="per">/ month</span></div>
+        <button class="cta">Try free for 14 days <svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor" fill="none" stroke-linecap="square"/></svg></button>
+        <ul class="features">
+          <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>Unlimited notes</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>Sync across all devices</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>AI search</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>Version history</li>
+        </ul>
+      </section>
+      <section class="plan">
+        <div class="plan-top">
+          <span class="plan-no">P.03</span>
+          <svg class="plan-icon" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path class="draw" d="M6.5 6.5h27v27h-27zM15.5 6.5v27M24.5 6.5v27M6.5 15.5h27M6.5 24.5h27" fill="none" stroke="var(--ink)" stroke-width="1"/></svg>
+        </div>
+        <h3>Team</h3>
+        <p class="plan-desc">Shared workspaces for a whole team.</p>
+        <div class="price-row"><span class="price" data-month="24" data-year="19">$24</span> <span class="per">/ user / month</span></div>
+        <button class="cta">Contact sales <svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor" fill="none" stroke-linecap="square"/></svg></button>
+        <ul class="features">
+          <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>Everything in Pro</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>Shared workspaces</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>Admin controls</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.5l3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="square"/></svg>Priority support</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="faq">
+      <div class="faq-head">
+        <h2>Questions</h2>
+        <p class="faq-sub">Not answered here? Write to support.</p>
+      </div>
+      <div class="faq-list">
+        <details><summary>Can I switch plans later?</summary><p>Yes. Upgrade or downgrade at any time. We prorate the difference.</p></details>
+        <details><summary>Is there a free trial?</summary><p>Pro has a 14-day free trial. No card needed.</p></details>
+        <details><summary>What happens to my notes if I cancel?</summary><p>They stay yours. Export them at any time.</p></details>
+      </div>
+    </section>
+  </div>
+  <footer><span>Notewell</span><span>Sheet P-01 of 01</span></footer>
+</main>
+<script>
+  const month = document.getElementById('bill-month');
+  const year = document.getElementById('bill-year');
+  function setBilling(yearly) {
+    month.setAttribute('aria-pressed', String(!yearly));
+    year.setAttribute('aria-pressed', String(yearly));
+    document.querySelectorAll('.price').forEach(p => { p.textContent = '$' + p.dataset[yearly ? 'year' : 'month']; });
+  }
+  month.addEventListener('click', () => setBilling(false));
+  year.addEventListener('click', () => setBilling(true));
+</script>
+</body>
+</html>

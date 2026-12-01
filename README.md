@@ -42,6 +42,12 @@ Tracked files are edited in place; untracked files are written beside the origin
 
 Source: [taskflow.html](examples/taskflow.html) → [taskflow.declauded.html](examples/taskflow.declauded.html).
 
+The same file in each theme from [THEMES.md](THEMES.md), cropped to the top of the page.
+
+![Taskflow in seven themes, left to right: swiss, editorial, blueprint, risograph, instrument, sketchbook, botanical-engraving](examples/taskflow.themes.png)
+
+Open a page: [swiss](examples/taskflow.swiss.html) · [editorial](examples/taskflow.editorial.html) · [blueprint](examples/taskflow.blueprint.html) · [risograph](examples/taskflow.risograph.html) · [instrument](examples/taskflow.instrument.html) · [sketchbook](examples/taskflow.sketchbook.html) · [botanical-engraving](examples/taskflow.botanical-engraving.html).
+
 ### Notewell pricing
 
 `/declaude examples/pricing.html dtk`: a three-plan pricing page with a monthly/yearly toggle and an FAQ. The audit went from 49 tells to 2, and the 2 left are the `[sparkles]` and `[red heart]` names, kept on purpose. The toggle and the FAQ still work.
@@ -51,6 +57,12 @@ Source: [taskflow.html](examples/taskflow.html) → [taskflow.declauded.html](ex
 | ![Notewell pricing before: cream background, violet-to-terracotta glow, centred soft serif headline, pill toggle, three equal rounded cards with emoji tiles, rounded FAQ boxes](examples/pricing.png) | ![Notewell pricing after dtk: black band with huge condensed PRICES., square toggle with filled and empty boxes, plans split by heavy rules with the Pro price twice the size, flat FAQ with plus marks](examples/pricing.declauded.png) |
 
 Source: [pricing.html](examples/pricing.html) → [pricing.declauded.html](examples/pricing.declauded.html).
+
+The same file in each theme. The toggle and the FAQ work in all seven.
+
+![Notewell pricing in seven themes, left to right: swiss, editorial, blueprint, risograph, instrument, sketchbook, botanical-engraving](examples/pricing.themes.png)
+
+Open a page: [swiss](examples/pricing.swiss.html) · [editorial](examples/pricing.editorial.html) · [blueprint](examples/pricing.blueprint.html) · [risograph](examples/pricing.risograph.html) · [instrument](examples/pricing.instrument.html) · [sketchbook](examples/pricing.sketchbook.html) · [botanical-engraving](examples/pricing.botanical-engraving.html).
 
 ## What it does
 
