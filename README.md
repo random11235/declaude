@@ -30,6 +30,16 @@ Or copy the folder into `~/.claude/skills/` (or a project's `.claude/skills/`) i
 
 Tracked files are edited in place; untracked files are written beside the original as `<name>.declauded.<ext>`.
 
+## Example
+
+`/declaude examples/taskflow.html dtk`: a task dashboard in the stock Claude look, before and after. The audit went from 53 tells to 6, and the 6 left are dtk's own `[rocket]`-style emoji names, kept on purpose.
+
+| Before | After (`dtk`) |
+|---|---|
+| ![Taskflow before: cream background, terracotta button, soft serif headline, rounded cards, pastel pills, emoji icons](examples/taskflow.png) | ![Taskflow after dtk: black band with huge condensed TODAY., heavy rules, inverted status blocks, bracketed emoji names](examples/taskflow.declauded.png) |
+
+Source: [taskflow.html](examples/taskflow.html) → [taskflow.declauded.html](examples/taskflow.declauded.html).
+
 ## What it does
 
 1. **Fix the direction**: settle tokens, type, how areas are bounded, status marking, icons, motion and voice.

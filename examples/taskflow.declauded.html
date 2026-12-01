@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskflow. Today.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* dtk: every tell at its opposite pole. See DTK.md. */
+  :root {
+    --bg: #ffffff;
+    --ink: #000000;
+    --accent: #0000ff;
+    --s1: 4px; --s2: 8px; --s3: 32px; --s4: 96px;
+    --rule: 2px solid var(--ink);
+    --rule-heavy: 6px solid var(--ink);
+    --display: Anton, Impact, sans-serif;
+    --body: "IBM Plex Sans", Arial, sans-serif;
+    --mono: "IBM Plex Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; border-radius: 0; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--body); }
+  a { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  .hero { background: var(--ink); color: var(--bg); padding: var(--s4) var(--s3) var(--s3); }
+  .hero :focus-visible { outline-color: var(--bg); }
+  h1 { font: 400 160px/0.85 var(--display); text-transform: uppercase; margin: 0 0 var(--s3); letter-spacing: -0.01em; }
+  .sub { font: 400 16px/1.5 var(--mono); margin: 0 0 var(--s3); }
+  .actions { display: flex; gap: var(--s2); }
+  .btn { font: 600 16px/1 var(--body); padding: 14px 20px; border: var(--rule); border-color: var(--bg);
+    background: transparent; color: var(--bg); cursor: pointer; }
+  .btn-primary { background: var(--bg); color: var(--ink); }
+  .btn:hover { background: var(--bg); color: var(--ink); }
+  .btn-primary:hover { background: var(--ink); color: var(--bg); }
+
+  .wrap { padding: 0 var(--s3) var(--s4); max-width: 960px; }
+
+  .stats { display: grid; grid-template-columns: 3fr 1fr 1fr; border-bottom: var(--rule-heavy); margin-bottom: var(--s4); }
+  .stat { padding: var(--s3) var(--s3) var(--s3) 0; }
+  .stat + .stat { border-left: var(--rule); padding-left: var(--s2); }
+  .stat-num { font: 400 40px/1 var(--display); }
+  .stat:first-child .stat-num { font-size: 100px; }
+  .stat-label { font: 600 13px/1.4 var(--mono); text-transform: uppercase; margin-top: var(--s2); }
+  .stat-icon { font: 400 13px/1 var(--mono); margin-bottom: var(--s2); }
+
+  h2 { font: 400 100px/0.9 var(--display); text-transform: uppercase; margin: 0; padding-bottom: var(--s2); border-bottom: var(--rule-heavy); }
+
+  #task-list { list-style: none; padding: 0; margin: 0; }
+  .task { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) 0; border-bottom: var(--rule); }
+  .task-check { flex: none; width: 32px; height: 32px; border: var(--rule); background: var(--bg); cursor: pointer;
+    font: 600 20px/1 var(--mono); color: var(--bg); padding: 0; }
+  .task.done .task-check { background: var(--ink); }
+  .task.done .task-check::after { content: "✓"; }
+  .task-title { flex: 1; font-size: 24px; }
+  .task.done .task-title { text-decoration: line-through 3px; }
+  .pill { font: 600 13px/1 var(--mono); text-transform: uppercase; padding: var(--s2); }
+  .pill-good::before { content: "■ "; }
+  .pill-warn { background: var(--ink); color: var(--bg); }
+  .pill-info { border: var(--rule); }
+
+  #empty-state { font: 400 40px/1 var(--display); text-transform: uppercase; margin: var(--s3) 0 0; }
+  footer { margin-top: var(--s4); padding-top: var(--s2); border-top: var(--rule); font: 400 13px/1.5 var(--mono); }
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>Today.</h1>
+  <p class="sub">Taskflow. Three tasks. No pep talk.</p>
+  <div class="actions">
+    <button id="add-task" class="btn btn-primary">[rocket] Add task</button>
+    <button class="btn">Features →</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="stat-icon">[check mark]</div><div class="stat-num" id="done-count">1</div><div class="stat-label">Done today</div></div>
+    <div class="stat"><div class="stat-icon">[hourglass]</div><div class="stat-num">2</div><div class="stat-label">In progress</div></div>
+    <div class="stat"><div class="stat-icon">[fire]</div><div class="stat-num">5</div><div class="stat-label">Day streak</div></div>
+  </div>
+
+  <section>
+    <h2>Tasks.</h2>
+    <ul id="task-list">
+      <li class="task done" data-id="1"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Review the Q3 roadmap</span><span class="pill pill-good">Done.</span></li>
+      <li class="task" data-id="2"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Draft onboarding email</span><span class="pill pill-warn">Due today.</span></li>
+      <li class="task" data-id="3"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Sync with design team</span><span class="pill pill-info">Meeting.</span></li>
+    </ul>
+    <p id="empty-state" hidden>[party popper] Nothing left. Shocking.</p>
+  </section>
+
+  <footer>Made with [red heart] by the Taskflow team.</footer>
+</main>
+<script>
+  const list = document.getElementById('task-list');
+  const doneCount = document.getElementById('done-count');
+  const empty = document.getElementById('empty-state');
+  function refresh() {
+    const done = list.querySelectorAll('.task.done').length;
+    doneCount.textContent = done;
+    empty.hidden = done < list.querySelectorAll('.task').length;
+  }
+  list.addEventListener('click', e => {
+    const check = e.target.closest('.task-check');
+    if (check) { check.closest('.task').classList.toggle('done'); refresh(); }
+  });
+  document.getElementById('add-task').addEventListener('click', () => {
+    const li = document.createElement('li');
+    li.className = 'task';
+    li.dataset.id = Date.now();
+    li.innerHTML = '<button class="task-check" aria-label="Mark done"></button><span class="task-title">New task</span><span class="pill pill-info">New.</span>';
+    list.appendChild(li);
+    refresh();
+  });
+</script>
+</body>
+</html>
