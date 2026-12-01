@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notewell. Prices.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* dtk: every tell at its opposite pole. See DTK.md. */
+  :root {
+    --bg: #ffffff;
+    --ink: #000000;
+    --accent: #0000ff;
+    --s1: 4px; --s2: 8px; --s3: 32px; --s4: 96px;
+    --rule: 2px solid var(--ink);
+    --rule-heavy: 6px solid var(--ink);
+    --display: Anton, Impact, sans-serif;
+    --body: "IBM Plex Sans", Arial, sans-serif;
+    --mono: "IBM Plex Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; border-radius: 0; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--body); }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  .hero { background: var(--ink); color: var(--bg); padding: var(--s4) var(--s3) var(--s3); }
+  .hero :focus-visible { outline-color: var(--bg); }
+  h1 { font: 400 160px/0.85 var(--display); text-transform: uppercase; margin: 0 0 var(--s3); }
+  .sub { font: 400 16px/1.5 var(--mono); margin: 0 0 var(--s3); max-width: 40em; }
+
+  .toggle { display: inline-flex; border: var(--rule); border-color: var(--bg); }
+  .toggle button { border: 0; background: transparent; color: var(--bg); padding: 12px 20px; font: 600 16px/1 var(--body); cursor: pointer; }
+  .toggle button::before { content: "□ "; font-family: var(--mono); }
+  .toggle button[aria-pressed="true"] { background: var(--bg); color: var(--ink); }
+  .toggle button[aria-pressed="true"]::before { content: "■ "; }
+  .save { font: 400 13px/1 var(--mono); margin-left: var(--s2); }
+
+  .wrap { padding: 0 var(--s3) var(--s4); max-width: 1040px; }
+
+  .plans { display: grid; grid-template-columns: 1fr 2fr 1fr; border-bottom: var(--rule-heavy); margin-bottom: var(--s4); }
+  .plan { padding: var(--s3) var(--s3) var(--s3) 0; }
+  .plan + .plan { border-left: var(--rule); padding-left: var(--s3); }
+  .plan.featured { border-left: var(--rule-heavy); }
+  .badge { display: inline-block; background: var(--ink); color: var(--bg); font: 600 13px/1 var(--mono); text-transform: uppercase; padding: var(--s2); margin-bottom: var(--s2); }
+  .plan h3 { font: 400 40px/1 var(--display); text-transform: uppercase; margin: 0 0 var(--s2); }
+  .plan-desc { font: 400 13px/1.5 var(--mono); margin: 0 0 var(--s3); }
+  .price { font: 400 100px/0.9 var(--display); }
+  .featured .price { font-size: 160px; }
+  .per { font: 400 13px/1 var(--mono); }
+  .cta { display: block; width: 100%; margin: var(--s3) 0; padding: 14px 20px; border: var(--rule); background: var(--bg);
+    font: 600 16px/1 var(--body); color: var(--ink); cursor: pointer; text-align: left; }
+  .featured .cta { background: var(--ink); color: var(--bg); }
+  .cta:hover { text-decoration: underline; }
+  .features { list-style: none; padding: 0; margin: 0; }
+  .features li { padding: var(--s2) 0; border-top: var(--rule); }
+  .features li::before { content: "✓ "; font-weight: 600; }
+
+  h2 { font: 400 100px/0.9 var(--display); text-transform: uppercase; margin: 0; padding-bottom: var(--s2); border-bottom: var(--rule-heavy); }
+  .faq { max-width: 720px; }
+  details { border-bottom: var(--rule); padding: var(--s3) 0; }
+  summary { font: 600 24px/1.3 var(--body); cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "+ "; font-family: var(--mono); }
+  details[open] summary::before { content: "× "; }
+  details p { margin: var(--s2) 0 0; }
+  footer { margin-top: var(--s4); padding-top: var(--s2); border-top: var(--rule); font: 400 13px/1.5 var(--mono); }
+
+  @media (max-width: 760px) {
+    h1 { font-size: 96px; }
+    .plans { grid-template-columns: 1fr; }
+    .plan, .plan + .plan, .plan.featured { border-left: 0; padding-left: 0; }
+    .plan + .plan { border-top: var(--rule); }
+    .plan.featured { border-top: var(--rule-heavy); }
+    .featured .price { font-size: 100px; }
+    h2 { font-size: 64px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>Prices.</h1>
+  <p class="sub">Notewell. Three plans. The free one is free.</p>
+  <div class="toggle" role="group" aria-label="Billing period">
+    <button id="bill-month" aria-pressed="true">Monthly</button>
+    <button id="bill-year" aria-pressed="false">Yearly <span class="save">−20%</span></button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="plans">
+    <section class="plan">
+      <h3>Starter</h3>
+      <p class="plan-desc">One person. A hundred notes.</p>
+      <div><span class="price" data-month="0" data-year="0">$0</span> <span class="per">/ month</span></div>
+      <button class="cta">Start free →</button>
+      <ul class="features">
+        <li>100 notes</li>
+        <li>Sync on 2 devices</li>
+        <li>Search</li>
+      </ul>
+    </section>
+    <section class="plan featured">
+      <span class="badge">Most bought.</span>
+      <h3>Pro</h3>
+      <p class="plan-desc">No limits on notes or devices.</p>
+      <div><span class="price" data-month="12" data-year="10">$12</span> <span class="per">/ month</span></div>
+      <button class="cta">Start 14-day trial →</button>
+      <ul class="features">
+        <li>Unlimited notes</li>
+        <li>Sync on every device</li>
+        <li>Search, with AI [sparkles]</li>
+        <li>Version history</li>
+      </ul>
+    </section>
+    <section class="plan">
+      <h3>Team</h3>
+      <p class="plan-desc">Pro, shared, with an admin.</p>
+      <div><span class="price" data-month="24" data-year="19">$24</span> <span class="per">/ user / month</span></div>
+      <button class="cta">Contact sales →</button>
+      <ul class="features">
+        <li>Everything in Pro</li>
+        <li>Shared workspaces</li>
+        <li>Admin controls</li>
+        <li>Priority support</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="faq">
+    <h2>Questions.</h2>
+    <details><summary>Can I switch plans later?</summary><p>Yes. Upgrade or downgrade any time; the difference is prorated.</p></details>
+    <details><summary>Is there a free trial?</summary><p>Pro has 14 days. No card needed.</p></details>
+    <details><summary>What happens to my notes if I cancel?</summary><p>They stay yours. Export them any time.</p></details>
+  </section>
+
+  <footer>Made with [red heart] by Notewell.</footer>
+</main>
+<script>
+  const month = document.getElementById('bill-month');
+  const year = document.getElementById('bill-year');
+  function setBilling(yearly) {
+    month.setAttribute('aria-pressed', String(!yearly));
+    year.setAttribute('aria-pressed', String(yearly));
+    document.querySelectorAll('.price').forEach(p => { p.textContent = '$' + p.dataset[yearly ? 'year' : 'month']; });
+  }
+  month.addEventListener('click', () => setBilling(false));
+  year.addEventListener('click', () => setBilling(true));
+</script>
+</body>
+</html>

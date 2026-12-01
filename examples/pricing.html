@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notewell Pricing ✨ Simple plans for every team</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --ink: #2f2b24;
+    --muted: #9b968b;
+    --border: #e9e5dc;
+    --accent: #d97757;
+    --accent-soft: #f8e7df;
+    --violet: #8b5cf6;
+    --radius: 20px;
+    --shadow: 0 2px 6px rgba(0,0,0,.05), 0 10px 30px rgba(0,0,0,.05);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 "DM Sans", system-ui, sans-serif; }
+  .glow { position: fixed; inset: -200px -200px auto auto; width: 560px; height: 560px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(139,92,246,.22), rgba(217,119,87,.18) 55%, transparent 70%);
+    filter: blur(50px); z-index: -1; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 40px 24px 72px; }
+  .hero { text-align: center; padding: 40px 0 32px; }
+  .eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft); padding: 4px 12px; border-radius: 99px; }
+  h1 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 52px; line-height: 1.1; margin: 16px 0 12px; }
+  h2 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 34px; text-align: center; margin: 0 0 8px; }
+  .sub { color: var(--muted); font-size: 18px; max-width: 560px; margin: 0 auto 28px; }
+  .toggle { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 4px; }
+  .toggle button { border: 0; background: none; padding: 8px 18px; border-radius: 99px; font: 500 14px "DM Sans", sans-serif;
+    color: var(--muted); cursor: pointer; transition: all .2s ease-in-out; }
+  .toggle button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .save { font-size: 12px; color: #3f8f5f; background: #e3f1e8; padding: 2px 8px; border-radius: 99px; margin-left: 6px; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 40px 0 72px; }
+  .plan { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px;
+    box-shadow: var(--shadow); transition: all .25s ease-in-out; position: relative; }
+  .plan:hover { transform: translateY(-4px); }
+  .plan.featured { border: 2px solid var(--accent); }
+  .badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff;
+    font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
+  .plan-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); display: grid; place-items: center; font-size: 22px; }
+  .plan h3 { font-size: 20px; margin: 16px 0 4px; }
+  .plan-desc { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+  .price { font-family: "Instrument Serif", serif; font-size: 44px; }
+  .per { color: var(--muted); font-size: 14px; }
+  .cta { display: block; width: 100%; margin: 20px 0; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--surface); font: 700 15px "DM Sans", sans-serif; color: var(--ink); cursor: pointer; transition: all .2s ease-in-out; }
+  .featured .cta { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .cta:hover { transform: scale(1.02); box-shadow: var(--shadow); }
+  .features { list-style: none; padding: 0; margin: 0; }
+  .features li { display: flex; gap: 10px; align-items: center; padding: 6px 0; font-size: 14px; }
+  .features svg { flex: none; color: var(--accent); }
+  .faq { max-width: 680px; margin: 0 auto; }
+  .faq-sub { text-align: center; color: var(--muted); margin: 0 0 24px; }
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 20px; margin-bottom: 12px; }
+  summary { font-weight: 500; cursor: pointer; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 56px; }
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<main class="wrap">
+  <header class="hero">
+    <span class="eyebrow">✨ Pricing</span>
+    <h1>Simple, transparent pricing<br>for teams of every size</h1>
+    <p class="sub">Start for free and upgrade as you grow. No hidden fees, no surprises, just powerful notes that work the way you do.</p>
+    <div class="toggle" role="group" aria-label="Billing period">
+      <button id="bill-month" aria-pressed="true">Monthly</button>
+      <button id="bill-year" aria-pressed="false">Yearly <span class="save">Save 20%</span></button>
+    </div>
+  </header>
+
+  <div class="plans">
+    <section class="plan">
+      <div class="plan-icon">🌱</div>
+      <h3>Starter</h3>
+      <p class="plan-desc">Perfect for individuals just getting started.</p>
+      <div><span class="price" data-month="0" data-year="0">$0</span> <span class="per">/ month</span></div>
+      <button class="cta">Get started for free</button>
+      <ul class="features">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Up to 100 notes</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Sync across 2 devices</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Basic search</li>
+      </ul>
+    </section>
+    <section class="plan featured">
+      <span class="badge">⭐ Most popular</span>
+      <div class="plan-icon">🚀</div>
+      <h3>Pro</h3>
+      <p class="plan-desc">Everything you need to supercharge your workflow.</p>
+      <div><span class="price" data-month="12" data-year="10">$12</span> <span class="per">/ month</span></div>
+      <button class="cta">Start your free trial</button>
+      <ul class="features">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Unlimited notes</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Sync across all devices</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>AI-powered search ✨</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Version history</li>
+      </ul>
+    </section>
+    <section class="plan">
+      <div class="plan-icon">🏢</div>
+      <h3>Team</h3>
+      <p class="plan-desc">Collaborate seamlessly with your whole team.</p>
+      <div><span class="price" data-month="24" data-year="19">$24</span> <span class="per">/ user / month</span></div>
+      <button class="cta">Contact sales</button>
+      <ul class="features">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Everything in Pro</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Shared workspaces</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Admin controls</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Priority support 💬</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="faq">
+    <h2>Frequently asked questions</h2>
+    <p class="faq-sub">Everything you need to know about Notewell. Can't find an answer? We're here to help!</p>
+    <details><summary>Can I switch plans later?</summary><p>Absolutely! You can upgrade or downgrade at any time, and we'll prorate the difference.</p></details>
+    <details><summary>Is there a free trial?</summary><p>Yes! Pro comes with a 14-day free trial. No credit card required.</p></details>
+    <details><summary>What happens to my notes if I cancel?</summary><p>Don't worry, your notes are always yours. You can export them anytime.</p></details>
+  </section>
+
+  <footer>Made with ❤️ for note-takers everywhere</footer>
+</main>
+<script>
+  const month = document.getElementById('bill-month');
+  const year = document.getElementById('bill-year');
+  function setBilling(yearly) {
+    month.setAttribute('aria-pressed', String(!yearly));
+    year.setAttribute('aria-pressed', String(yearly));
+    document.querySelectorAll('.price').forEach(p => { p.textContent = '$' + p.dataset[yearly ? 'year' : 'month']; });
+  }
+  month.addEventListener('click', () => setBilling(false));
+  year.addEventListener('click', () => setBilling(true));
+</script>
+</body>
+</html>

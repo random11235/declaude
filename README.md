@@ -30,7 +30,9 @@ Or copy the folder into `~/.claude/skills/` (or a project's `.claude/skills/`) i
 
 Tracked files are edited in place; untracked files are written beside the original as `<name>.declauded.<ext>`.
 
-## Example
+## Examples
+
+### Taskflow
 
 `/declaude examples/taskflow.html dtk`: a task dashboard in the stock Claude look, before and after. The audit went from 53 tells to 6, and the 6 left are dtk's own `[rocket]`-style emoji names, kept on purpose.
 
@@ -39,6 +41,16 @@ Tracked files are edited in place; untracked files are written beside the origin
 | ![Taskflow before: cream background, terracotta button, soft serif headline, rounded cards, pastel pills, emoji icons](examples/taskflow.png) | ![Taskflow after dtk: black band with huge condensed TODAY., heavy rules, inverted status blocks, bracketed emoji names](examples/taskflow.declauded.png) |
 
 Source: [taskflow.html](examples/taskflow.html) → [taskflow.declauded.html](examples/taskflow.declauded.html).
+
+### Notewell pricing
+
+`/declaude examples/pricing.html dtk`: a three-plan pricing page with a monthly/yearly toggle and an FAQ. The audit went from 49 tells to 2, and the 2 left are the `[sparkles]` and `[red heart]` names, kept on purpose. The toggle and the FAQ still work.
+
+| Before | After (`dtk`) |
+|---|---|
+| ![Notewell pricing before: cream background, violet-to-terracotta glow, centred soft serif headline, pill toggle, three equal rounded cards with emoji tiles, rounded FAQ boxes](examples/pricing.png) | ![Notewell pricing after dtk: black band with huge condensed PRICES., square toggle with filled and empty boxes, plans split by heavy rules with the Pro price twice the size, flat FAQ with plus marks](examples/pricing.declauded.png) |
+
+Source: [pricing.html](examples/pricing.html) → [pricing.declauded.html](examples/pricing.declauded.html).
 
 ## What it does
 
