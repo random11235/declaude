@@ -1,6 +1,6 @@
 {
   "name": "declaude",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Strip the stock Claude look out of a UI file and restyle it to a chosen theme or the deadpan dtk direction, keeping content, behaviour and WCAG 2.2 AA.",
   "author": { "name": "random11235", "url": "https://github.com/random11235" },
   "homepage": "https://github.com/random11235/declaude",
