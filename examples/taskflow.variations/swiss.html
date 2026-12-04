@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskflow · Today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #000000;
+    --quiet: #4a4a4a;
+    --rule: #000000;
+    --signal: #e30613;
+    --radius: 0;
+    --gutter: 24px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 16px/1.45 Archivo, "Helvetica Neue", Arial, sans-serif; }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 40px 48px 48px; }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); }
+
+  /* Masthead */
+  .masthead { border-top: 4px solid var(--rule); padding-top: 12px; align-items: baseline; }
+  .brand { grid-column: 1 / 4; font-weight: 800; font-size: 16px; letter-spacing: -0.01em; margin: 0; }
+  .date { grid-column: 4 / 13; margin: 0; font-size: 14px; color: var(--quiet); }
+
+  /* Hero */
+  .hero { padding: 72px 0 40px; align-items: end; }
+  h1 { grid-column: 1 / 9; margin: 0; font-weight: 800; font-size: 144px; line-height: 0.86;
+    letter-spacing: -0.055em; }
+  .hero-side { grid-column: 9 / 13; }
+  .sub { margin: 0 0 24px; font-size: 18px; line-height: 1.4; max-width: 30ch; }
+  .actions { display: flex; flex-direction: column; align-items: stretch; }
+  .btn { appearance: none; display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 0; border: 0; border-top: 1px solid var(--rule); border-radius: var(--radius);
+    background: none; color: var(--ink); font: 700 18px/1 Archivo, sans-serif; text-align: left; cursor: pointer; }
+  .actions .btn:last-child { border-bottom: 1px solid var(--rule); }
+  .btn-primary { background: var(--ink); color: var(--bg); padding: 16px 14px; border-top-color: var(--ink); }
+  .btn:hover .arrow { transform: translateX(6px); }
+  .btn-primary:hover { background: var(--signal); border-top-color: var(--signal); }
+  .arrow { transition: transform 120ms linear; }
+
+  /* Figures */
+  .stats { border-top: 4px solid var(--rule); padding: 16px 0 56px; margin: 0; }
+  .stats-head { grid-column: 1 / 4; margin: 0; font-weight: 800; font-size: 16px; }
+  .stat { margin: 0; }
+  .stat:nth-of-type(1) { grid-column: 4 / 8; }
+  .stat:nth-of-type(2) { grid-column: 8 / 11; border-left: 1px solid var(--rule); padding-left: 16px; }
+  .stat:nth-of-type(3) { grid-column: 11 / 13; border-left: 1px solid var(--rule); padding-left: 16px; }
+  .stat dt { font-size: 14px; color: var(--quiet); margin-bottom: 8px; }
+  .stat dd { margin: 0; font-family: "IBM Plex Mono", monospace; font-weight: 500; line-height: 0.9;
+    letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .stat:nth-of-type(1) dd { font-size: 128px; }
+  .stat:nth-of-type(2) dd, .stat:nth-of-type(3) dd { font-size: 56px; }
+
+  /* Tasks */
+  .tasks { border-top: 4px solid var(--rule); padding-top: 16px; }
+  .tasks-head { grid-column: 1 / 4; }
+  h2 { margin: 0 0 8px; font-weight: 800; font-size: 48px; line-height: 0.95; letter-spacing: -0.04em; }
+  .section-sub { margin: 0; color: var(--quiet); font-size: 14px; }
+  .tasks-body { grid-column: 4 / 13; }
+
+  #task-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+  .task { display: grid; grid-template-columns: 40px 1fr 160px; align-items: center; column-gap: 16px;
+    min-height: 64px; border-bottom: 1px solid var(--rule); position: relative; }
+  .task-check { appearance: none; width: 24px; height: 24px; margin: 0; padding: 0;
+    border: 2px solid var(--ink); border-radius: var(--radius); background: var(--bg);
+    color: var(--bg); font: 700 16px/1 Archivo, sans-serif; cursor: pointer; display: grid; place-items: center; }
+  .task.done .task-check { background: var(--ink); }
+  .task.done .task-check::after { content: "×"; font-size: 22px; line-height: 1; margin-top: -2px; }
+  .task-title { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
+  .task.done .task-title { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--quiet); }
+
+  /* Status label: text always present, a square marks it, red only for attention */
+  .pill { justify-self: start; display: inline-flex; align-items: center; gap: 8px;
+    font: 500 13px/1 "IBM Plex Mono", monospace; text-transform: none; color: var(--ink); }
+  .pill::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--ink); flex: none; }
+  .pill-good::before { background: var(--ink); }
+  .pill-warn::before { background: var(--signal); border-color: var(--signal); }
+  .task:has(.pill-warn)::before { content: ""; position: absolute; left: -16px; top: -1px; bottom: -1px;
+    width: 4px; background: var(--signal); }
+  .pill-warn { color: #c00511; }
+
+  #empty-state { margin: 0; padding: 20px 0; font-weight: 800; font-size: 22px; border-bottom: 1px solid var(--rule); }
+
+  footer { margin-top: 64px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--quiet); }
+  footer span { grid-column: 4 / 13; }
+
+  :focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
+  .btn-primary:focus-visible { outline-color: var(--ink); }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 24px 20px; }
+    .grid > * { grid-column: 1 / -1 !important; }
+    h1 { font-size: 88px; }
+    .hero-side { margin-top: 32px; }
+    .stat { border-left: 0 !important; padding-left: 0 !important; margin-top: 16px; }
+    .task { grid-template-columns: 40px 1fr; }
+    .pill { grid-column: 2; padding-bottom: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="grid masthead">
+    <p class="brand">Taskflow</p>
+    <p class="date mono">Back again.</p>
+  </div>
+
+  <header class="grid hero">
+    <h1>Today.</h1>
+    <div class="hero-side">
+      <p class="sub">Your tasks, due dates and streak in one place.</p>
+      <div class="actions">
+        <button id="add-task" class="btn btn-primary"><span>Add task</span><span class="arrow" aria-hidden="true">+</span></button>
+        <button class="btn"><span>Features</span><span class="arrow" aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid stats">
+    <p class="stats-head">Figures</p>
+    <dl class="stat"><dt>Done today</dt><dd id="done-count">1</dd></dl>
+    <dl class="stat"><dt>In progress</dt><dd>2</dd></dl>
+    <dl class="stat"><dt>Day streak</dt><dd>5</dd></dl>
+  </div>
+
+  <section class="grid tasks" aria-labelledby="tasks-h">
+    <div class="tasks-head">
+      <h2 id="tasks-h">Focus</h2>
+      <p class="section-sub">Your tasks for today.</p>
+    </div>
+    <div class="tasks-body">
+      <ul id="task-list">
+        <li class="task done" data-id="1"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Review the Q3 roadmap</span><span class="pill pill-good">Done</span></li>
+        <li class="task" data-id="2"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Draft onboarding email</span><span class="pill pill-warn">Due today</span></li>
+        <li class="task" data-id="3"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Sync with design team</span><span class="pill pill-info">Meeting</span></li>
+      </ul>
+      <p id="empty-state" hidden>All done.</p>
+    </div>
+  </section>
+
+  <footer class="grid"><span>Taskflow</span></footer>
+</main>
+<script>
+  const list = document.getElementById('task-list');
+  const doneCount = document.getElementById('done-count');
+  const empty = document.getElementById('empty-state');
+  function refresh() {
+    const done = list.querySelectorAll('.task.done').length;
+    doneCount.textContent = done;
+    empty.hidden = done < list.querySelectorAll('.task').length;
+  }
+  list.addEventListener('click', e => {
+    const check = e.target.closest('.task-check');
+    if (check) { check.closest('.task').classList.toggle('done'); refresh(); }
+  });
+  document.getElementById('add-task').addEventListener('click', () => {
+    const li = document.createElement('li');
+    li.className = 'task';
+    li.dataset.id = Date.now();
+    li.innerHTML = '<button class="task-check" aria-label="Mark done"></button><span class="task-title">New task</span><span class="pill pill-info">New</span>';
+    list.appendChild(li);
+    refresh();
+  });
+</script>
+</body>
+</html>

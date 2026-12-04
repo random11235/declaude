@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskflow · today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat+Brush&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #1b1b1b;
+    --pencil: #5c5c5c;
+    --marker: #ffe14d;
+    --red-pen: #c8102e;
+    --hand: "Patrick Hand", "Comic Sans MS", cursive;
+    --brush: "Caveat Brush", "Patrick Hand", cursive;
+    --draw: cubic-bezier(.35,.05,.45,1);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 18px/1.55 "Atkinson Hyperlegible", Verdana, sans-serif; }
+
+  /* one axis: a margin column for notes, a writing column for the page */
+  .page { display: grid; grid-template-columns: 170px minmax(0, 660px); column-gap: 56px;
+    max-width: 960px; margin: 0 auto; padding: 88px 40px 72px; position: relative; }
+  .page::before { /* pencilled margin line */
+    content: ""; position: absolute; top: 40px; bottom: 40px; left: calc(40px + 170px + 26px);
+    border-left: 2px solid var(--pencil); opacity: .55; filter: url(#rough); }
+  .note { font-family: var(--hand); font-size: 22px; line-height: 1.2; color: var(--pencil);
+    text-align: right; padding-top: 10px; transform: rotate(-3deg); transform-origin: right top; }
+  .note svg { display: block; margin: 6px 0 0 auto; }
+
+  h1, h2 { font-family: var(--brush); font-weight: 400; margin: 0; line-height: 1; }
+  h1 { font-size: 92px; letter-spacing: -.01em; }
+  h2 { font-size: 52px; }
+  .sub { margin: 14px 0 30px; max-width: 34ch; }
+  .section-sub { margin: 8px 0 18px; color: var(--pencil); }
+
+  /* drawn underline that draws itself on */
+  .scrawl { position: relative; display: inline-block; }
+  .scrawl::after { content: ""; position: absolute; left: -4px; right: -10px; bottom: -6px; height: 10px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C60 2 110 9 170 5 S260 3 298 6' fill='none' stroke='%231b1b1b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+    animation: draw-on .7s var(--draw) .25s both; }
+
+  .actions { display: flex; align-items: center; gap: 34px; }
+  .btn { position: relative; border: 0; background: none; color: var(--ink); cursor: pointer;
+    font: 700 18px "Atkinson Hyperlegible", Verdana, sans-serif; padding: 14px 24px;
+    display: inline-flex; align-items: center; gap: 10px; isolation: isolate; }
+  .btn::before { content: ""; position: absolute; inset: 0; border: 2.5px solid var(--ink);
+    border-radius: 3px 9px 4px 11px / 10px 3px 9px 4px; filter: url(#rough); z-index: -1;
+    transition: transform .12s steps(2); }
+  .btn-primary { color: #fff; }
+  .btn-primary::before { background: var(--ink); }
+  .btn-primary:hover::before { transform: rotate(-1.2deg); }
+  .btn-link { padding: 14px 4px; }
+  .btn-link::before { display: none; }
+  .btn-link span { text-decoration: underline wavy var(--pencil) 1.5px; text-underline-offset: 6px; }
+  .btn-link:hover span { text-decoration-color: var(--ink); }
+  .btn svg { flex: none; }
+
+  :focus-visible { outline: 3px dashed var(--ink); outline-offset: 5px; }
+
+  .gap-l { grid-column: 1 / -1; height: 64px; }
+  .gap-m { grid-column: 1 / -1; height: 44px; }
+
+  /* tally: a written line, not tiles */
+  .tally { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 0; margin: 0; padding: 0; list-style: none; }
+  .tally li { display: flex; align-items: baseline; gap: 8px; }
+  .tally li + li::before { content: "/"; font-family: var(--brush); font-size: 40px; color: var(--pencil);
+    margin: 0 22px 0 20px; transform: rotate(8deg); display: inline-block; }
+  .stat-num { font-family: var(--brush); font-size: 54px; line-height: 1; }
+  .stat-label { color: var(--pencil); }
+
+  /* tasks: lines on a page */
+  #task-list { list-style: none; padding: 0; margin: 0; }
+  .task { position: relative; display: flex; align-items: center; gap: 18px; padding: 16px 4px 18px; }
+  .task::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 2px solid var(--pencil);
+    opacity: .7; filter: url(#rough); animation: draw-on .6s var(--draw) both; }
+  .task:nth-child(1)::after { animation-delay: .35s; }
+  .task:nth-child(2)::after { animation-delay: .62s; animation-duration: .5s; }
+  .task:nth-child(3)::after { animation-delay: .8s; animation-duration: .74s; }
+
+  .task-check { position: relative; flex: none; width: 30px; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .task-check::before { content: ""; position: absolute; inset: 3px; border: 2.5px solid var(--ink);
+    border-radius: 2px 5px 3px 6px; filter: url(#rough); }
+  .task-check::after { content: ""; position: absolute; left: -2px; top: -10px; width: 40px; height: 40px; opacity: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 22 C10 25 13 29 16 33 C21 22 28 12 37 4' fill='none' stroke='%23c8102e' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain; }
+  .task.done .task-check::after { opacity: 1; animation: draw-on .38s var(--draw) both; }
+
+  .task-title { flex: 1; }
+  .task.done .task-title { color: var(--pencil); text-decoration: line-through 2px var(--pencil); }
+
+  /* the first open task is the current one: highlighter + margin note */
+  .task:not(.done) .task-title { background: linear-gradient(100deg, transparent 0 1%, var(--marker) 2% 97%, transparent 98%) no-repeat 0 60% / 100% 70%;
+    padding: 0 0 0 6px; margin-left: -6px; box-decoration-break: clone; }
+  .task:not(.done) .task-title::after { content: "\2190 next"; font-family: var(--hand); font-size: 20px; color: var(--pencil);
+    margin-left: 14px; display: inline-block; transform: rotate(-4deg); background: var(--bg); }
+  .task:not(.done) ~ .task:not(.done) .task-title { background: none; padding: 0; margin-left: 0; }
+  .task:not(.done) ~ .task:not(.done) .task-title::after { content: none; }
+  .task:not(.done) .task-title { flex: 0 1 auto; }
+  .task .task-title { margin-right: auto; }
+
+  /* status: a written label, marked in pen */
+  .pill { position: relative; font-family: var(--hand); font-size: 21px; line-height: 1; color: var(--pencil); padding: 4px 10px; white-space: nowrap; }
+  .pill-warn { color: var(--red-pen); }
+  .pill-warn::before { content: ""; position: absolute; inset: -6px -8px -5px -6px; border: 2px solid var(--red-pen);
+    border-radius: 48% 52% 45% 55% / 55% 45% 58% 42%; transform: rotate(-4deg); filter: url(#rough);
+    animation: draw-on .5s var(--draw) 1.1s both; }
+  .pill-info { color: var(--ink); }
+  .pill-info::before { content: "( "; } .pill-info::after { content: " )"; }
+
+  #empty-state { margin: 26px 0 0; font-family: var(--hand); font-size: 26px; color: var(--ink); }
+  #empty-state[hidden] { display: none; }
+
+  footer { margin-top: 56px; color: var(--pencil); font-size: 15px; }
+
+  @keyframes draw-on { from { clip-path: inset(-20px 100% -20px -20px); } to { clip-path: inset(-20px -20px -20px -20px); } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="rough" x="-5%" y="-20%" width="110%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7"/>
+    <feDisplacementMap in="SourceGraphic" scale="3"/>
+  </filter>
+</svg>
+<main class="page">
+  <div class="note">welcome back</div>
+  <header class="hero">
+    <h1><span class="scrawl">Today</span></h1>
+    <p class="sub">Your tasks for the day, on one page.</p>
+    <div class="actions">
+      <button id="add-task" class="btn btn-primary">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9.3 2.2C8.8 6 9.1 11.5 8.7 16M2.4 8.6C6.2 9.2 11.6 8.4 15.8 9.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        Add a task
+      </button>
+      <button class="btn btn-link">
+        <span>See what it can do</span>
+        <svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true"><path d="M2 10C11 8.5 20 9.6 30 8.6M23.5 3C26 5.2 28.5 7 31 8.7 28.4 10.6 26 12.6 23.8 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="gap-l"></div>
+
+  <div class="note">so far</div>
+  <ul class="tally">
+    <li><span class="stat-num" id="done-count">1</span><span class="stat-label">done today</span></li>
+    <li><span class="stat-num">2</span><span class="stat-label">in progress</span></li>
+    <li><span class="stat-num">5</span><span class="stat-label">day streak</span></li>
+  </ul>
+
+  <div class="gap-m"></div>
+
+  <div class="note">your tasks
+    <svg width="60" height="40" viewBox="0 0 60 40" aria-hidden="true"><path d="M6 4C10 20 26 31 52 33M43 25.5C46.5 28 49.5 30.5 53 33 49 34.5 45.8 36 42.5 38.5" fill="none" stroke="#5c5c5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <section>
+    <h2>Today's focus</h2>
+    <p class="section-sub">Tick each one off as you finish it.</p>
+    <ul id="task-list">
+      <li class="task done" data-id="1"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Review the Q3 roadmap</span><span class="pill pill-good">Done</span></li>
+      <li class="task" data-id="2"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Draft onboarding email</span><span class="pill pill-warn">Due today</span></li>
+      <li class="task" data-id="3"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Sync with design team</span><span class="pill pill-info">Meeting</span></li>
+    </ul>
+    <p id="empty-state" hidden>All done for today.</p>
+    <footer>Made by the Taskflow team</footer>
+  </section>
+</main>
+<script>
+  const list = document.getElementById('task-list');
+  const doneCount = document.getElementById('done-count');
+  const empty = document.getElementById('empty-state');
+  function refresh() {
+    const done = list.querySelectorAll('.task.done').length;
+    doneCount.textContent = done;
+    empty.hidden = done < list.querySelectorAll('.task').length;
+  }
+  list.addEventListener('click', e => {
+    const check = e.target.closest('.task-check');
+    if (check) { check.closest('.task').classList.toggle('done'); refresh(); }
+  });
+  document.getElementById('add-task').addEventListener('click', () => {
+    const li = document.createElement('li');
+    li.className = 'task';
+    li.dataset.id = Date.now();
+    li.innerHTML = '<button class="task-check" aria-label="Mark done"></button><span class="task-title">New task</span><span class="pill pill-info">New</span>';
+    list.appendChild(li);
+    refresh();
+  });
+</script>
+</body>
+</html>

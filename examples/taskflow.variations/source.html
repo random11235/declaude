@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskflow ✨ Your day, beautifully organised</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf9f5;
+    --surface: #ffffff;
+    --ink: #3d3929;
+    --muted: #a39e93;
+    --border: #ebe8e0;
+    --accent: #c96442;
+    --accent-soft: #f5e6df;
+    --good: #3f8f5f;
+    --good-soft: #e3f1e8;
+    --warn: #c77700;
+    --warn-soft: #fbefd9;
+    --info: #4c6ef5;
+    --info-soft: #e5ebff;
+    --radius: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 12px rgba(0,0,0,.04);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 Inter, system-ui, sans-serif; }
+  .blob { position: fixed; top: -140px; right: -140px; width: 440px; height: 440px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,100,66,.28), rgba(139,92,246,.18) 60%, transparent 72%);
+    filter: blur(40px); z-index: -1; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+  .hero { text-align: center; padding: 48px 24px 32px; }
+  .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  h1 { font-family: Fraunces, serif; font-weight: 500; font-size: 44px; line-height: 1.15; margin: 12px 0; }
+  h2 { font-family: Fraunces, serif; font-weight: 500; font-size: 28px; margin: 8px 0 4px; }
+  .sub { color: var(--muted); font-size: 17px; max-width: 520px; margin: 0 auto 28px; }
+  .section-sub { color: var(--muted); margin: 0 0 24px; }
+  .actions { display: flex; gap: 12px; justify-content: center; }
+  .btn { display: inline-flex; gap: 8px; align-items: center; border-radius: 12px; padding: 12px 20px;
+    font: 600 15px Inter, sans-serif; border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    cursor: pointer; transition: all .2s ease-in-out; }
+  .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 24px 0 56px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+  .stat-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: var(--accent-soft); }
+  .stat-num { font-family: Fraunces, serif; font-size: 32px; font-weight: 600; margin-top: 12px; }
+  .stat-label { color: var(--muted); font-size: 14px; }
+  #task-list { list-style: none; padding: 0; margin: 0; }
+  .task { display: flex; align-items: center; gap: 16px; padding: 16px 20px; margin-bottom: 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+    transition: all .2s ease-in-out; }
+  .task:hover { transform: translateY(-2px); }
+  .task-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); background: none; cursor: pointer; }
+  .task.done .task-check { background: var(--good); border-color: var(--good); }
+  .task-title { flex: 1; }
+  .task.done .task-title { text-decoration: line-through; color: var(--muted); }
+  .pill { border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 600; }
+  .pill-good { background: var(--good-soft); color: var(--good); }
+  .pill-warn { background: var(--warn-soft); color: var(--warn); }
+  .pill-info { background: var(--info-soft); color: var(--info); }
+  #empty-state { text-align: center; padding: 32px; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<div class="blob" aria-hidden="true"></div>
+<main class="wrap">
+  <header class="hero">
+    <div class="eyebrow">✨ Welcome back</div>
+    <h1>Let's make today amazing!</h1>
+    <p class="sub">Taskflow helps you stay on top of everything that matters, so you can focus on what you do best.</p>
+    <div class="actions">
+      <button id="add-task" class="btn btn-primary">🚀 Add a task</button>
+      <button class="btn">Explore features →</button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="card"><div class="stat-icon">✅</div><div class="stat-num" id="done-count">1</div><div class="stat-label">Completed today</div></div>
+    <div class="card"><div class="stat-icon">⏳</div><div class="stat-num">2</div><div class="stat-label">In progress</div></div>
+    <div class="card"><div class="stat-icon">🔥</div><div class="stat-num">5</div><div class="stat-label">Day streak</div></div>
+  </div>
+
+  <section>
+    <div class="eyebrow">Your tasks</div>
+    <h2>Today's focus</h2>
+    <p class="section-sub">Here's everything on your plate for today.</p>
+    <ul id="task-list">
+      <li class="task done" data-id="1"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Review the Q3 roadmap</span><span class="pill pill-good">Done</span></li>
+      <li class="task" data-id="2"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Draft onboarding email</span><span class="pill pill-warn">Due today</span></li>
+      <li class="task" data-id="3"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Sync with design team</span><span class="pill pill-info">Meeting</span></li>
+    </ul>
+    <p id="empty-state" hidden>🎉 You're all caught up! Time to relax and recharge.</p>
+  </section>
+
+  <footer>Made with ❤️ by the Taskflow team</footer>
+</main>
+<script>
+  const list = document.getElementById('task-list');
+  const doneCount = document.getElementById('done-count');
+  const empty = document.getElementById('empty-state');
+  function refresh() {
+    const done = list.querySelectorAll('.task.done').length;
+    doneCount.textContent = done;
+    empty.hidden = done < list.querySelectorAll('.task').length;
+  }
+  list.addEventListener('click', e => {
+    const check = e.target.closest('.task-check');
+    if (check) { check.closest('.task').classList.toggle('done'); refresh(); }
+  });
+  document.getElementById('add-task').addEventListener('click', () => {
+    const li = document.createElement('li');
+    li.className = 'task';
+    li.dataset.id = Date.now();
+    li.innerHTML = '<button class="task-check" aria-label="Mark done"></button><span class="task-title">New task</span><span class="pill pill-info">New</span>';
+    list.appendChild(li);
+    refresh();
+  });
+</script>
+</body>
+</html>

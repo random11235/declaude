@@ -1,13 +1,15 @@
 ---
 name: declaude
 description: Strip the stock "Claude look" out of a UI file and restyle it to a chosen direction.
-argument-hint: <file> [theme | dtk]
+argument-hint: <file> [theme | dtk | variations]
 disable-model-invocation: true
 ---
 
 # /declaude
 
-Target: `$ARGUMENTS` (a file path, optionally followed by a theme name from [THEMES.md](THEMES.md) or `dtk`).
+Target: `$ARGUMENTS` (a file path, optionally followed by a theme name from [THEMES.md](THEMES.md), `dtk`, or `variations`).
+
+When `variations` was passed, follow [VARIATIONS.md](VARIATIONS.md) instead of the steps below: it shows one page of the target in every direction so the user can pick one.
 
 The **Claude look** is the house style AI-generated UI falls into. Each element of it is a **tell**: a signal that gives away where the design came from. The job is to leave the target with **zero tells**, restyled to one deliberate **direction**, with its content and behaviour unchanged.
 

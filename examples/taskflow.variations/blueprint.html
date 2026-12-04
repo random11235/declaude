@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskflow · Today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b2a4a;
+    --ink: #eaf2ff;
+    --quiet: #9db8d9;
+    --line: #eaf2ff;
+    --grid: rgba(234,242,255,.07);
+    --grid-major: rgba(234,242,255,.12);
+    --accent: #ffd23f;   /* current / attention */
+    --done: #7ee0a1;     /* complete */
+    --radius: 0;
+    --w: 1px;
+    --mono: "Space Mono", ui-monospace, monospace;
+    --sans: "IBM Plex Sans", Arial, sans-serif;
+    --hatch: repeating-linear-gradient(-45deg, var(--accent) 0 1.5px, transparent 1.5px 5px);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); min-height: 100%; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink); font: 400 16px/1.55 var(--sans); overflow: auto;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+    background-position: -1px -1px;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .sheet { width: 1104px; margin: 48px auto 72px; }
+
+  /* 1px line box with corner ticks */
+  .frame { position: relative; border: var(--w) solid var(--line); }
+  .frame::before {
+    content: ""; position: absolute; inset: -9px; pointer-events: none;
+    --t: linear-gradient(var(--line), var(--line));
+    background:
+      var(--t) 0 8px / 17px 1px no-repeat, var(--t) 8px 0 / 1px 17px no-repeat,
+      var(--t) 100% 8px / 17px 1px no-repeat, var(--t) calc(100% - 8px) 0 / 1px 17px no-repeat,
+      var(--t) 0 calc(100% - 8px) / 17px 1px no-repeat, var(--t) 8px 100% / 1px 17px no-repeat,
+      var(--t) 100% calc(100% - 8px) / 17px 1px no-repeat, var(--t) calc(100% - 8px) 100% / 1px 17px no-repeat;
+  }
+
+  .label { font: 400 13px/1.4 var(--mono); color: var(--quiet); letter-spacing: .02em; }
+  h1, h2 { font-family: var(--mono); font-weight: 700; text-transform: uppercase; margin: 0; letter-spacing: -.01em; }
+
+  /* sheet header strip */
+  .strip { display: flex; justify-content: space-between; align-items: baseline; padding: 0 0 12px; border-bottom: var(--w) solid var(--line); }
+  .strip strong { font: 700 14px var(--mono); letter-spacing: .04em; color: var(--ink); text-transform: uppercase; }
+
+  /* header: plan on the left, spec block on the right */
+  .head { display: grid; grid-template-columns: 1fr 336px; gap: 72px; padding: 56px 0 64px; align-items: start; }
+  .welcome { margin: 0 0 18px; }
+  .welcome::before { content: "A — "; color: var(--accent); }
+  h1 { font-size: 64px; line-height: 1.02; max-width: 12ch; }
+  .dim { display: block; width: 100%; height: 28px; margin: 22px 0 18px; overflow: visible; }
+  .dim line, .dim path { stroke: var(--quiet); stroke-width: 1; fill: none; stroke-linecap: square; }
+  .sub { max-width: 46ch; margin: 0 0 32px; font-size: 18px; color: var(--ink); }
+  .actions { display: flex; gap: 0; }
+  .btn {
+    font: 700 14px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em;
+    padding: 16px 22px; border: var(--w) solid var(--line); border-radius: var(--radius);
+    background: transparent; color: var(--ink); cursor: pointer;
+    transition: background-color .12s linear, color .12s linear;
+  }
+  .btn + .btn { border-left: 0; }
+  .btn:hover { background: rgba(234,242,255,.1); }
+  .btn-primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .btn-primary:hover { background: #ffe07a; }
+  .btn svg { width: 12px; height: 12px; margin-right: 10px; vertical-align: -1px; stroke: currentColor; stroke-width: 2; stroke-linecap: square; fill: none; }
+
+  .spec { padding: 0; margin-top: 8px; }
+  .spec-title { display: flex; justify-content: space-between; padding: 10px 16px; border-bottom: var(--w) solid var(--line); }
+  .spec dl { margin: 0; }
+  .spec .row { display: grid; grid-template-columns: 20px 1fr auto; gap: 14px; align-items: center; padding: 16px; }
+  .spec .row + .row { border-top: var(--w) dashed rgba(234,242,255,.35); }
+  .spec dt { font-size: 15px; }
+  .spec dd { margin: 0; font: 700 34px/1 var(--mono); }
+  .spec dd small { font: 400 13px var(--mono); color: var(--quiet); margin-left: 6px; }
+  .mark { width: 14px; height: 14px; border: var(--w) solid var(--ink); }
+  .mark.filled { background: var(--done); border-color: var(--done); }
+  .mark.hatched { border-color: var(--accent); background: var(--hatch); }
+  .mark.ring { border-radius: 50%; }
+
+  /* task section */
+  .focus-head { display: grid; grid-template-columns: 1fr auto; align-items: end; margin-bottom: 28px; }
+  .focus-head .label { margin: 0 0 10px; }
+  .focus-head .label::before { content: "B — "; color: var(--accent); }
+  h2 { font-size: 30px; line-height: 1.1; }
+  .section-sub { margin: 0; font: 400 13px var(--mono); color: var(--quiet); text-align: right; }
+
+  #task-list { list-style: none; margin: 0; padding: 0; counter-reset: task; }
+  .task {
+    counter-increment: task;
+    display: grid; grid-template-columns: 56px 28px auto 1fr auto; align-items: center; column-gap: 20px;
+    padding: 22px 24px 22px 0; min-height: 76px;
+  }
+  .task + .task { border-top: var(--w) solid var(--line); }
+  .task::before { content: counter(task, decimal-leading-zero); font: 400 13px var(--mono); color: var(--quiet); text-align: right; }
+  .task-check {
+    width: 24px; height: 24px; padding: 0; position: relative; cursor: pointer;
+    border: var(--w) solid var(--ink); border-radius: var(--radius); background: transparent;
+    transition: background-color .12s linear, border-color .12s linear;
+  }
+  .task-check:hover { background: rgba(234,242,255,.12); }
+  .task-check::after {
+    content: ""; position: absolute; left: 7px; top: 3px; width: 7px; height: 12px;
+    border: solid var(--bg); border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0;
+  }
+  .task.done .task-check { background: var(--done); border-color: var(--done); }
+  .task.done .task-check::after { opacity: 1; }
+  .task-title {
+    font-size: 18px; font-weight: 500;
+    background: linear-gradient(var(--quiet), var(--quiet)) no-repeat 0 55% / 0 1px;
+    transition: background-size .3s linear, color .12s linear;
+  }
+  .task.done .task-title { color: var(--quiet); background-size: 100% 1px; }
+  .task .pill { grid-column: 5; }
+  .task::after {
+    content: ""; grid-column: 4; grid-row: 1; height: 1px; margin: 0 4px;
+    background: repeating-linear-gradient(90deg, rgba(157,184,217,.6) 0 4px, transparent 4px 8px);
+  }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    font: 400 13px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em;
+    padding: 8px 12px; border: var(--w) solid var(--line); border-radius: var(--radius); color: var(--ink);
+    min-width: 136px; justify-content: flex-start;
+  }
+  .pill::before { content: ""; width: 10px; height: 10px; border: var(--w) solid currentColor; flex: none; }
+  .pill-good { color: var(--done); border-color: var(--done); }
+  .pill-good::before { background: var(--done); }
+  .pill-warn { color: var(--bg); background: var(--accent); border-color: var(--accent); font-weight: 700; }
+  .pill-warn::before { border-color: var(--bg); background: repeating-linear-gradient(-45deg, var(--bg) 0 1.5px, transparent 1.5px 4px); }
+  .pill-info::before { border-radius: 50%; }
+
+  #empty-state { margin: 0; padding: 22px 24px 22px 76px; border-top: var(--w) solid var(--line); font: 400 14px var(--mono); color: var(--done); }
+  #empty-state[hidden] { display: none; }
+  #empty-state::before { content: "■ "; }
+
+  /* title block, drawing-sheet style */
+  footer { display: grid; grid-template-columns: 1fr 200px 200px; margin: 72px 0 0 auto; width: 640px; }
+  footer > div { padding: 10px 14px; }
+  footer > div + div { border-left: var(--w) solid var(--line); }
+  footer .label { display: block; font-size: 11px; }
+  footer span:not(.label) { font: 400 14px var(--mono); }
+
+  /* lines draw on */
+  .draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw .9s linear forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .draw { stroke-dashoffset: 0; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <div class="strip">
+    <strong>Taskflow</strong>
+    <span class="label">Sheet 01 · Today · Scale 1:1</span>
+  </div>
+
+  <header class="head">
+    <div>
+      <p class="label welcome">Welcome back.</p>
+      <h1>Today's plan</h1>
+      <svg class="dim" viewBox="0 0 600 28" preserveAspectRatio="none" aria-hidden="true">
+        <line class="draw" x1="0.5" y1="4" x2="0.5" y2="24"/>
+        <line class="draw" x1="0" y1="14" x2="600" y2="14"/>
+        <line class="draw" x1="599.5" y1="4" x2="599.5" y2="24"/>
+        <path class="draw" d="M8 10 L0.5 14 L8 18 M592 10 L599.5 14 L592 18"/>
+      </svg>
+      <p class="sub">Everything due today, in one list. Tick a task when it's done.</p>
+      <div class="actions">
+        <button id="add-task" class="btn btn-primary"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10"/></svg>Add task</button>
+        <button class="btn">Features</button>
+      </div>
+    </div>
+
+    <section class="spec frame" aria-label="Today's numbers">
+      <div class="spec-title label"><span>Status</span><span>Rev. today</span></div>
+      <dl>
+        <div class="row"><span class="mark filled" aria-hidden="true"></span><dt>Done today</dt><dd id="done-count">1</dd></div>
+        <div class="row"><span class="mark hatched" aria-hidden="true"></span><dt>In progress</dt><dd>2</dd></div>
+        <div class="row"><span class="mark ring" aria-hidden="true"></span><dt>Streak</dt><dd>5<small>days</small></dd></div>
+      </dl>
+    </section>
+  </header>
+
+  <section>
+    <div class="focus-head">
+      <div>
+        <p class="label">Your tasks</p>
+        <h2>Today's focus</h2>
+      </div>
+      <p class="section-sub">Ordered by due time.</p>
+    </div>
+    <div class="frame">
+      <ul id="task-list">
+        <li class="task done" data-id="1"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Review the Q3 roadmap</span><span class="pill pill-good">Done</span></li>
+        <li class="task" data-id="2"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Draft onboarding email</span><span class="pill pill-warn">Due today</span></li>
+        <li class="task" data-id="3"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Sync with design team</span><span class="pill pill-info">Meeting</span></li>
+      </ul>
+      <p id="empty-state" hidden>All tasks done.</p>
+    </div>
+  </section>
+
+  <footer class="frame">
+    <div><span class="label">Drawn by</span><span>Taskflow team</span></div>
+    <div><span class="label">Sheet</span><span>01 of 01</span></div>
+    <div><span class="label">Status</span><span>Issued</span></div>
+  </footer>
+</main>
+<script>
+  const list = document.getElementById('task-list');
+  const doneCount = document.getElementById('done-count');
+  const empty = document.getElementById('empty-state');
+  function refresh() {
+    const done = list.querySelectorAll('.task.done').length;
+    doneCount.textContent = done;
+    empty.hidden = done < list.querySelectorAll('.task').length;
+  }
+  list.addEventListener('click', e => {
+    const check = e.target.closest('.task-check');
+    if (check) { check.closest('.task').classList.toggle('done'); refresh(); }
+  });
+  document.getElementById('add-task').addEventListener('click', () => {
+    const li = document.createElement('li');
+    li.className = 'task';
+    li.dataset.id = Date.now();
+    li.innerHTML = '<button class="task-check" aria-label="Mark done"></button><span class="task-title">New task</span><span class="pill pill-info">New</span>';
+    list.appendChild(li);
+    refresh();
+  });
+</script>
+</body>
+</html>

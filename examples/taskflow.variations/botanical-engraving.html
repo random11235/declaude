@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskflow — today's tasks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #14211a;
+    --quiet: #3f4f46;
+    --line: #14211a;
+    --accent: #8a1538;   /* oxblood: the one current item */
+    --done: #2d5a3d;
+    --radius: 0;
+    --hair: 0.75px;
+    --display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+    --body: "Public Sans", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--body); }
+
+  /* Plate: double-rule frame */
+  .plate { width: 1120px; margin: 48px auto 56px; border: var(--hair) solid var(--line); padding: 6px; }
+  .plate-inner { border: 2px solid var(--line); padding: 40px 56px 32px; }
+
+  .masthead { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 32px;
+    padding-bottom: 20px; border-bottom: var(--hair) solid var(--line); }
+  .plate-no { font: italic 500 18px/1 var(--display); color: var(--quiet); margin: 0 0 10px; font-variant-numeric: oldstyle-nums; }
+  h1 { font: 600 56px/1 var(--display); font-variant: small-caps; letter-spacing: .02em; margin: 0; }
+  .sub { margin: 12px 0 0; color: var(--quiet); max-width: 46ch; }
+
+  .actions { display: flex; gap: 12px; }
+  .btn { font: 600 15px/1 var(--body); padding: 13px 20px; border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--bg); color: var(--ink); cursor: pointer; transition: background-color .6s ease, color .6s ease; }
+  .btn:hover { background: #eef1ef; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover { background: #2b3a31; }
+  .btn svg { vertical-align: -2px; margin-right: 8px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .body-grid { display: grid; grid-template-columns: 300px 1fr; gap: 0; margin-top: 28px; }
+  .figure-col { padding-right: 40px; border-right: var(--hair) solid var(--line); }
+  .register { padding-left: 44px; }
+
+  /* Engraved figure */
+  .specimen { margin: 0; }
+  .specimen svg { display: block; width: 100%; height: auto; }
+  .specimen figcaption { margin-top: 8px; font: italic 500 17px/1.35 var(--display); text-align: center; font-variant-numeric: oldstyle-nums; }
+  .specimen figcaption span { display: block; font: 400 12px/1.4 var(--body); font-style: normal; color: var(--quiet); letter-spacing: .04em; }
+
+  /* Counts as numbered figures */
+  .figures { margin: 28px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--line); }
+  .figures li { display: grid; grid-template-columns: 54px 1fr auto; align-items: baseline; gap: 8px;
+    padding: 12px 0; border-bottom: var(--hair) solid var(--line); }
+  .fig-tag { font: italic 500 16px var(--display); color: var(--quiet); font-variant-numeric: oldstyle-nums; }
+  .fig-label { font-size: 15px; }
+  .stat-num { font: 600 34px/1 var(--display); font-variant-numeric: oldstyle-nums; }
+
+  /* Task register */
+  h2 { font: 600 36px/1.05 var(--display); font-variant: small-caps; letter-spacing: .02em; margin: 0; }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline;
+    padding-bottom: 10px; border-bottom: 2px solid var(--line); }
+  .section-head p { margin: 0; font: italic 500 17px var(--display); color: var(--quiet); }
+
+  #task-list { list-style: none; padding: 0; margin: 0; counter-reset: specimen; }
+  .task { counter-increment: specimen; display: grid; grid-template-columns: 52px 28px 1fr auto; align-items: center; gap: 16px;
+    padding: 18px 0; border-bottom: var(--hair) solid var(--line); transition: color .6s ease; }
+  .task::before { content: "No. " counter(specimen); font: italic 500 16px var(--display); color: var(--quiet); font-variant-numeric: oldstyle-nums; }
+  .task-check { width: 22px; height: 22px; padding: 0; border: 1.25px solid var(--line); border-radius: var(--radius);
+    background: var(--bg); cursor: pointer; position: relative; transition: background-color .6s ease; }
+  .task-check:hover { background: #eef1ef; }
+  /* Done: hatched fill plus a fine tick */
+  .task.done .task-check { background: repeating-linear-gradient(135deg, var(--done) 0 1px, transparent 1px 4px); border-color: var(--done); }
+  .task.done .task-check::after { content: ""; position: absolute; left: 6px; top: 1px; width: 7px; height: 13px;
+    border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); background: transparent; }
+  .task-title { font-size: 17px; }
+  .task.done .task-title { text-decoration: line-through; text-decoration-thickness: 1px; color: var(--quiet); }
+
+  /* Status as caption, not chip */
+  .pill { font: italic 500 17px/1 var(--display); color: var(--quiet); }
+  .pill-good { color: var(--done); }
+  .pill-warn { color: var(--accent); font-weight: 600; }
+  .pill-warn::before { content: ""; display: inline-block; width: 7px; height: 7px; background: var(--accent); margin-right: 8px; vertical-align: 2px; }
+  .task:has(.pill-warn) .task-title { color: var(--accent); font-weight: 600; }
+
+  #empty-state { margin: 20px 0 0; font: italic 500 18px var(--display); color: var(--quiet); }
+
+  .colophon { margin-top: 36px; padding-top: 10px; border-top: var(--hair) solid var(--line);
+    display: flex; justify-content: space-between; font: italic 500 15px var(--display); color: var(--quiet); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="plate">
+  <div class="plate-inner">
+    <header class="masthead">
+      <div>
+        <p class="plate-no">Taskflow · Plate I</p>
+        <h1>Today's tasks</h1>
+        <p class="sub">Everything due today, numbered in order.</p>
+      </div>
+      <div class="actions">
+        <button id="add-task" class="btn btn-primary"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0v12M0 6h12" stroke="currentColor" stroke-width="1.25"/></svg>Add a task</button>
+        <button class="btn">Features</button>
+      </div>
+    </header>
+
+    <div class="body-grid">
+      <aside class="figure-col" aria-label="Summary">
+        <figure class="specimen">
+          <svg viewBox="0 0 260 250" aria-hidden="true" fill="none" stroke="#14211a" stroke-width="1" stroke-linecap="butt">
+            <defs>
+              <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+                <line x1="0" y1="0" x2="0" y2="4" stroke="#14211a" stroke-width=".6"/>
+              </pattern>
+            </defs>
+            <!-- stem -->
+            <path d="M130 244 C128 200 134 160 128 120 C123 86 132 50 140 14" stroke-width="1.4"/>
+            <!-- leaves, left -->
+            <path d="M129 200 C104 196 76 176 58 150 C86 156 112 172 129 200Z" fill="url(#hatch)"/>
+            <path d="M129 200 C104 182 82 168 58 150" stroke-width=".7"/>
+            <path d="M127 140 C104 132 84 112 74 86 C98 96 118 114 127 140Z"/>
+            <path d="M127 140 C110 122 92 104 74 86" stroke-width=".7"/>
+            <path d="M134 70 C118 60 108 42 106 22 C124 32 134 50 134 70Z" fill="url(#hatch)"/>
+            <!-- leaves, right -->
+            <path d="M131 172 C156 170 184 152 204 126 C176 130 150 146 131 172Z"/>
+            <path d="M131 172 C152 156 176 140 204 126" stroke-width=".7"/>
+            <path d="M129 108 C152 102 172 84 182 58 C158 68 138 86 129 108Z" fill="url(#hatch)"/>
+            <path d="M129 108 C146 90 164 74 182 58" stroke-width=".7"/>
+            <!-- bud -->
+            <path d="M140 14 C134 6 136 0 142 2 C148 0 148 8 140 14Z" fill="url(#hatch)"/>
+            <!-- ground line -->
+            <path d="M92 244 H168" stroke-width=".7"/>
+          </svg>
+          <figcaption>Fig. 1 — The day's growth<span>Opera quotidiana</span></figcaption>
+        </figure>
+
+        <ul class="figures">
+          <li><span class="fig-tag">Fig. 2</span><span class="fig-label">Completed today</span><span class="stat-num" id="done-count">1</span></li>
+          <li><span class="fig-tag">Fig. 3</span><span class="fig-label">In progress</span><span class="stat-num">2</span></li>
+          <li><span class="fig-tag">Fig. 4</span><span class="fig-label">Day streak</span><span class="stat-num">5</span></li>
+        </ul>
+      </aside>
+
+      <section class="register" aria-labelledby="tasks-h">
+        <div class="section-head">
+          <h2 id="tasks-h">Today's focus</h2>
+          <p>Your tasks, in order</p>
+        </div>
+        <ul id="task-list">
+          <li class="task done" data-id="1"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Review the Q3 roadmap</span><span class="pill pill-good">Done</span></li>
+          <li class="task" data-id="2"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Draft onboarding email</span><span class="pill pill-warn">Due today</span></li>
+          <li class="task" data-id="3"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Sync with design team</span><span class="pill pill-info">Meeting</span></li>
+        </ul>
+        <p id="empty-state" hidden>All tasks done.</p>
+      </section>
+    </div>
+
+    <footer class="colophon"><span>Taskflow</span><span>Plate I of the daily register</span></footer>
+  </div>
+</main>
+<script>
+  const list = document.getElementById('task-list');
+  const doneCount = document.getElementById('done-count');
+  const empty = document.getElementById('empty-state');
+  function refresh() {
+    const done = list.querySelectorAll('.task.done').length;
+    doneCount.textContent = done;
+    empty.hidden = done < list.querySelectorAll('.task').length;
+  }
+  list.addEventListener('click', e => {
+    const check = e.target.closest('.task-check');
+    if (check) { check.closest('.task').classList.toggle('done'); refresh(); }
+  });
+  document.getElementById('add-task').addEventListener('click', () => {
+    const li = document.createElement('li');
+    li.className = 'task';
+    li.dataset.id = Date.now();
+    li.innerHTML = '<button class="task-check" aria-label="Mark done"></button><span class="task-title">New task</span><span class="pill pill-info">New</span>';
+    list.appendChild(li);
+    refresh();
+  });
+</script>
+</body>
+</html>

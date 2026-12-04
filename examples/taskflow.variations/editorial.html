@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskflow: today's tasks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdfdfc;
+    --ink: #111111;
+    --quiet: #555555;
+    --rule: #111111;
+    --accent: #1f3fbf;
+    --alert: #b3001b;
+    --display: "Bodoni Moda", Didot, "Bodoni 72", serif;
+    --body: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; border-radius: 0; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.55 var(--body); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 40px 48px; }
+
+  /* Masthead */
+  .masthead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end;
+    border-bottom: 4px double var(--rule); padding-bottom: 10px; }
+  .masthead .left, .masthead .right { font-variant-caps: all-small-caps; letter-spacing: .04em; color: var(--quiet); font-size: 19px; }
+  .masthead .right { text-align: right; }
+  .brand { font-family: var(--display); font-weight: 700; font-size: 64px; line-height: 1; margin: 0; letter-spacing: -.01em; }
+
+  /* Lead */
+  .lead { display: grid; grid-template-columns: 7fr 4fr; gap: 0 40px; padding: 36px 0 32px; border-bottom: 1px solid var(--rule); }
+  .kicker { font-family: var(--display); font-style: italic; font-weight: 500; font-size: 20px; margin: 0 0 6px; }
+  h1 { font-family: var(--display); font-weight: 700; font-size: 76px; line-height: 1.02; margin: 0; letter-spacing: -.015em; }
+  .standfirst { grid-column: 2; align-self: end; margin: 0; padding-left: 24px; border-left: 1px solid var(--rule); }
+  .standfirst p { margin: 0 0 20px; font-size: 20px; line-height: 1.45; }
+  .actions { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+  .btn { font: 600 17px/1 var(--body); cursor: pointer; padding: 13px 20px; border: 2px solid var(--ink);
+    background: var(--bg); color: var(--ink); }
+  .btn-primary { background: var(--ink); color: var(--bg); }
+  .btn-primary:hover { background: var(--accent); border-color: var(--accent); }
+  .btn-link { border: 0; padding: 13px 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+  .btn-link:hover { text-decoration-thickness: 2px; }
+
+  /* Body columns */
+  .columns { display: grid; grid-template-columns: 7fr 4fr; gap: 0 40px; padding-top: 28px; }
+  .columns > aside { border-left: 1px solid var(--rule); padding-left: 24px; }
+  .section-label { font-variant-caps: all-small-caps; letter-spacing: .06em; font-weight: 700; font-size: 19px; margin: 0; }
+  h2 { font-family: var(--display); font-weight: 700; font-size: 44px; line-height: 1.05; margin: 2px 0 10px; }
+  .section-sub { margin: 0 0 4px; color: var(--quiet); font-style: italic; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+
+  #task-list { list-style: none; padding: 0; margin: 0; counter-reset: task; }
+  .task { counter-increment: task; display: grid; grid-template-columns: 52px 28px 1fr auto; align-items: baseline;
+    gap: 0 16px; padding: 18px 0 16px; border-bottom: 1px solid var(--rule); }
+  .task::before { content: counter(task, decimal-leading-zero); font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1; }
+  .task-check { width: 24px; height: 24px; align-self: center; border: 2px solid var(--ink); background: var(--bg);
+    cursor: pointer; padding: 0; position: relative; }
+  .task.done .task-check { background: var(--ink); }
+  .task.done .task-check::after { content: ""; position: absolute; left: 6px; top: 1px; width: 7px; height: 13px;
+    border: solid var(--bg); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+  .task-title { font-size: 21px; font-weight: 600; }
+  .task.done .task-title { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--quiet); font-weight: 400; }
+  .pill { font-variant-caps: all-small-caps; letter-spacing: .08em; font-weight: 700; font-size: 19px; white-space: nowrap; }
+  .pill::before { content: "\25A0\00A0"; font-size: 11px; vertical-align: 2px; }
+  .pill-good { color: var(--quiet); }
+  .pill-warn { color: var(--alert); }
+  .pill-info { color: var(--accent); }
+  #empty-state { margin: 18px 0 0; font-family: var(--display); font-style: italic; font-size: 22px; }
+  #empty-state::before { content: "\00B6\00A0"; }
+
+  /* Figures */
+  .stats { margin: 0; }
+  .stat { display: grid; grid-template-columns: 84px 1fr; gap: 0 16px; align-items: baseline;
+    padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .stat:first-child { padding-top: 8px; }
+  .stat-num { font-family: var(--display); font-weight: 700; font-size: 56px; line-height: 1; }
+  .stat-label { font-size: 18px; }
+  .stat-lead .stat-num { font-size: 88px; }
+
+  footer { margin-top: 48px; padding-top: 10px; border-top: 4px double var(--rule); display: flex; justify-content: space-between;
+    font-variant-caps: all-small-caps; letter-spacing: .06em; color: var(--quiet); font-size: 19px; }
+
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .btn-primary:focus-visible { outline-color: var(--accent); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="masthead">
+    <span class="left">Daily task list</span>
+    <p class="brand">Taskflow</p>
+    <span class="right">Today's edition</span>
+  </div>
+
+  <header class="lead">
+    <div>
+      <p class="kicker">Welcome back</p>
+      <h1>The day’s work, in order</h1>
+    </div>
+    <div class="standfirst">
+      <p>Every task, deadline and meeting for the day, in one list.</p>
+      <div class="actions">
+        <button id="add-task" class="btn btn-primary">Add a task</button>
+        <button class="btn btn-link">See all features</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="columns">
+    <section aria-labelledby="focus-heading">
+      <p class="section-label">Your tasks</p>
+      <h2 id="focus-heading">Today's focus</h2>
+      <p class="section-sub">Mark a task when it is finished.</p>
+      <ul id="task-list">
+        <li class="task done" data-id="1"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Review the Q3 roadmap</span><span class="pill pill-good">Done</span></li>
+        <li class="task" data-id="2"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Draft onboarding email</span><span class="pill pill-warn">Due today</span></li>
+        <li class="task" data-id="3"><button class="task-check" aria-label="Mark done"></button><span class="task-title">Sync with design team</span><span class="pill pill-info">Meeting</span></li>
+      </ul>
+      <p id="empty-state" hidden>All tasks complete.</p>
+    </section>
+
+    <aside aria-labelledby="figures-heading">
+      <p class="section-label" id="figures-heading">In figures</p>
+      <div class="stats">
+        <div class="stat stat-lead"><div class="stat-num" id="done-count">1</div><div class="stat-label">Completed today</div></div>
+        <div class="stat"><div class="stat-num">2</div><div class="stat-label">In progress</div></div>
+        <div class="stat"><div class="stat-num">5</div><div class="stat-label">Day streak</div></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer><span>Taskflow</span><span>&sect; End of list</span></footer>
+</main>
+<script>
+  const list = document.getElementById('task-list');
+  const doneCount = document.getElementById('done-count');
+  const empty = document.getElementById('empty-state');
+  function refresh() {
+    const done = list.querySelectorAll('.task.done').length;
+    doneCount.textContent = done;
+    empty.hidden = done < list.querySelectorAll('.task').length;
+  }
+  list.addEventListener('click', e => {
+    const check = e.target.closest('.task-check');
+    if (check) { check.closest('.task').classList.toggle('done'); refresh(); }
+  });
+  document.getElementById('add-task').addEventListener('click', () => {
+    const li = document.createElement('li');
+    li.className = 'task';
+    li.dataset.id = Date.now();
+    li.innerHTML = '<button class="task-check" aria-label="Mark done"></button><span class="task-title">New task</span><span class="pill pill-info">New</span>';
+    list.appendChild(li);
+    refresh();
+  });
+</script>
+</body>
+</html>

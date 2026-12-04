@@ -33,11 +33,12 @@ Use one route or the other. With both, the skill loads twice.
 ## Use
 
 ```
-/declaude <file> [theme | dtk]
+/declaude <file> [theme | dtk | variations]
 ```
 
 - `/declaude src/dashboard.html swiss` restyles to a named theme.
 - `/declaude src/dashboard.html dtk` is the fun option: every tell is twisted. A pure blue accent on white, condensed caps, heavy rules instead of cards, inverted status blocks, `[sparkles]` where the emoji was, no motion, and deadpan copy. Content, behaviour and accessibility stay intact. See [DTK.md](skills/declaude/DTK.md).
+- `/declaude src/dashboard.html variations` shows the top page of the file in all eight styles, with a contact sheet to compare them. The file itself is left alone; pick a style, then run `/declaude <file> <style>` on the whole file. Output goes to `<name>.variations/`.
 - `/declaude src/dashboard.html` uses the project's brand doc if it has one (`DESIGN_PRINCIPLES.md`, a design-system or tokens file); otherwise it suggests three themes that suit the content and asks you to pick.
 
 Tracked files are edited in place; untracked files are written beside the original as `<name>.declauded.<ext>`.
